@@ -405,7 +405,7 @@ export class HuntingController {
         stroke: '#1a100b',
         strokeThickness: 2.5
       })
-      .setResolution(3)
+      .setResolution(6)
       .setOrigin(0.5)
       .setDepth(DEPTH_SPEECH_BUBBLE);
     this.scene.tweens.add({ targets: t, y: y - 10, alpha: 0, duration: 550, onComplete: () => t.destroy() });
@@ -421,7 +421,7 @@ export class HuntingController {
         stroke: '#1a100b',
         strokeThickness: 2.5
       })
-      .setResolution(3)
+      .setResolution(6)
       .setOrigin(0.5)
       .setDepth(DEPTH_FLOAT_TEXT);
     this.scene.tweens.add({ targets: t, y: y - 16, alpha: 0, duration: 750, onComplete: () => t.destroy() });

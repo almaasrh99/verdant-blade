@@ -237,8 +237,8 @@ describe('Fishing & Hunting Package (Finn Pier, Baitless Rivers, Wild Game & Bow
     // Verify activity animation specs (hoe, water, plant, fish cast/wait/pull) and rod tip attachment
     expect(PLAYER_SHEET_COLS).toBe(14);
     expect(PLAYER_SHEET_ROWS).toBe(4);
-    expect(PLAYER_FRAME_SIZE).toBe(96);
-    expect(PLAYER_RENDER_SCALE).toBeCloseTo(32 / 96, 6);
+    expect(PLAYER_FRAME_SIZE).toBe(256);
+    expect(PLAYER_RENDER_SCALE).toBeCloseTo(32 / 256, 6);
     expect(PLAYER_WALK_HD_COLS).toBe(8);
     expect(PLAYER_ACTION_ANIM_SPECS.hoe.cols).toEqual([4, 5, 5, 0]);
     expect(PLAYER_ACTION_ANIM_SPECS.water.cols).toEqual([6, 7, 6, 7]);

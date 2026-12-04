@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { soundManager } from '../audio/SoundManager';
 import { ITEMS } from '../data/items';
+import { getNpcRenderScale, usesUniformNpcAnims } from '../systems/NpcVisuals';
 import { gainSkillExp } from '../systems/SkillSystem';
 import { NpcId, SaveState, Weather, ZoneId } from '../types/game';
 import { AtmosphereSnapshot, computeAtmosphereSnapshot } from './AtmosphereMath';
@@ -399,8 +400,12 @@ export class TownLifeController {
       .setScale(0.56, 0.56)
       .setAlpha(0.28)
       .setDepth(DEPTH_SHADOW);
-    const sprite = this.scene.add.sprite(start.x, start.y, texture, frame).setDepth(calcYDepth(start.y + 14));
-    if (texture === 'npc_mira') {
+    const baseScale = getNpcRenderScale(id);
+    const sprite = this.scene.add
+      .sprite(start.x, start.y, texture, frame)
+      .setScale(baseScale)
+      .setDepth(calcYDepth(start.y + 14));
+    if (!usesUniformNpcAnims(id)) {
       sprite.anims.play('mira_idle');
     } else {
       sprite.anims.play(`${texture}_idle_down`);
@@ -417,7 +422,7 @@ export class TownLifeController {
         strokeThickness: 1.2,
         padding: { x: 3, y: 1 }
       })
-      .setResolution(3)
+      .setResolution(6)
       .setOrigin(0.5)
       .setDepth(DEPTH_NAMETAG);
 
@@ -491,7 +496,9 @@ export class TownLifeController {
   public poseCutsceneNpc(id: NpcId, faceDir: number, wave = false): void {
     const npc = this.npcs.find((n) => n.id === id);
     if (!npc) return;
-    if (wave && npc.texture !== 'npc_mira') {
+    const baseScale = getNpcRenderScale(npc.id);
+    npc.sprite.setScale(baseScale, baseScale);
+    if (wave && usesUniformNpcAnims(npc.id)) {
       npc.sprite.anims.stop();
       npc.sprite.setFrame(3);
     } else {
@@ -567,9 +574,10 @@ export class TownLifeController {
   }
 
   private playIdlePose(npc: TownNpcEntity, faceDir?: number): void {
+    const baseScale = getNpcRenderScale(npc.id);
     npc.sprite.anims.timeScale = 1;
-    npc.sprite.setScale(1, 1);
-    if (npc.texture === 'npc_mira') {
+    npc.sprite.setScale(baseScale, baseScale);
+    if (!usesUniformNpcAnims(npc.id)) {
       npc.sprite.anims.play('mira_idle', true);
       return;
     }
@@ -583,10 +591,11 @@ export class TownLifeController {
   }
 
   private playWalkPose(npc: TownNpcEntity, dx: number, dy: number, speedPxSec: number, dtSec: number): void {
+    const baseScale = getNpcRenderScale(npc.id);
     npc.walkPhase += dtSec * Math.max(4, speedPxSec * 0.34);
-    npc.sprite.setScale(1, 0.985 + Math.abs(Math.sin(npc.walkPhase)) * 0.035);
+    npc.sprite.setScale(baseScale, baseScale * (0.985 + Math.abs(Math.sin(npc.walkPhase)) * 0.035));
 
-    if (npc.texture === 'npc_mira') {
+    if (!usesUniformNpcAnims(npc.id)) {
       npc.sprite.anims.stop();
       const stepFrame = Math.floor(this.scene.time.now / 195) % 2;
       if (Math.abs(dy) > Math.abs(dx) + 2) {
@@ -1045,7 +1054,7 @@ export class TownLifeController {
         backgroundColor: '#fbf0d9',
         padding: { x: 4, y: 2 }
       })
-      .setResolution(3)
+      .setResolution(6)
       .setOrigin(0.5)
       .setDepth(DEPTH_SPEECH_BUBBLE);
     npc.bubble = b;
@@ -1136,7 +1145,7 @@ export class TownLifeController {
         stroke: '#1a100b',
         strokeThickness: 2
       })
-      .setResolution(3)
+      .setResolution(6)
       .setOrigin(0.5)
       .setDepth(DEPTH_SPEECH_BUBBLE);
     this.scene.tweens.add({ targets: t, y: y - 14, alpha: 0, duration: 950, onComplete: () => t.destroy() });

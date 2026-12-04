@@ -246,11 +246,13 @@ export class WorldScene extends Phaser.Scene {
       unsubAdvCut();
     });
 
-    this.cameras.main.setZoom(3);
-    this.cameras.main.roundPixels = true;
+    this.cameras.main.setZoom(6);
+    this.cameras.main.roundPixels = false;
 
+    const camW = this.cameras.main.width;
+    const camH = this.cameras.main.height;
     this.nightOverlay = this.add
-      .rectangle(480, 300, 960, 600, 0x0a1433, 0)
+      .rectangle(camW / 2, camH / 2, camW, camH, 0x0a1433, 0)
       .setScrollFactor(0)
       .setDepth(DEPTH_NIGHT);
 
@@ -697,7 +699,7 @@ export class WorldScene extends Phaser.Scene {
           strokeThickness: 1.5,
           padding: { x: 4, y: 2 }
         })
-        .setResolution(3)
+        .setResolution(6)
         .setOrigin(0.5)
         .setDepth(DEPTH_SIGN);
       this.decorSprites.push(lbl);
@@ -2212,7 +2214,7 @@ export class WorldScene extends Phaser.Scene {
             stroke: '#1a100b',
             strokeThickness: 2.5
           })
-          .setResolution(3)
+          .setResolution(6)
           .setOrigin(0.5)
           .setDepth(DEPTH_SPEECH_BUBBLE);
         worldEvents.emit('hud_refresh');

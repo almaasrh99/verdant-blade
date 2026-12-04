@@ -591,7 +591,7 @@ export class UIScene extends Phaser.Scene {
 
         <div class="vb-cinema-bottom">
           <div class="vb-panel" style="width:min(820px,94vw);padding:12px 16px;display:flex;gap:14px;align-items:center;border-color:#d6a868;">
-            <img src="${cap.speakerAvatar}" alt="${escapeHtml(cap.speakerName)}" style="width:84px;height:84px;border-radius:8px;border:2px solid #d6a868;object-fit:cover;image-rendering:pixelated;flex-shrink:0;background:#1a110c;" />
+            <img src="${cap.speakerAvatar}" alt="${escapeHtml(cap.speakerName)}" style="width:84px;height:84px;border-radius:8px;border:2px solid #d6a868;object-fit:cover;flex-shrink:0;background:#1a110c;" />
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:5px;flex-wrap:wrap;">
                 <span style="font-size:17px;font-weight:800;color:#fef08a;">${escapeHtml(cap.speakerName)}</span>

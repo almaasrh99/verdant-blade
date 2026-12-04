@@ -701,7 +701,7 @@ export class CombatController {
         stroke: '#1a100b',
         strokeThickness: 2.5
       })
-      .setResolution(3)
+      .setResolution(6)
       .setOrigin(0.5)
       .setDepth(DEPTH_FLOAT_TEXT);
     this.scene.tweens.add({

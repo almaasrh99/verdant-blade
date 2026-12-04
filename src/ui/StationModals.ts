@@ -119,7 +119,7 @@ function renderShopModal(): string {
     <div style="position:relative;border-radius:7px;overflow:hidden;margin-bottom:12px;border:2px solid #9c7444;">
       <img src="${meta.bannerPath}" alt="${escapeHtml(meta.title)}" style="width:100%;height:104px;object-fit:cover;display:block;filter:brightness(0.75);" />
       <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,17,12,0.94) 35%,rgba(26,17,12,0.5));display:flex;align-items:center;gap:14px;padding:10px 14px;">
-        <img src="${meta.avatarPath}" alt="${escapeHtml(meta.npcName)}" style="width:74px;height:74px;border-radius:7px;border:2px solid ${meta.accent};object-fit:cover;flex-shrink:0;image-rendering:pixelated;" />
+        <img src="${meta.avatarPath}" alt="${escapeHtml(meta.npcName)}" style="width:74px;height:74px;border-radius:7px;border:2px solid ${meta.accent};object-fit:cover;flex-shrink:0;" />
         <div style="flex:1;min-width:0;">
           <div style="font-size:16px;font-weight:800;color:${meta.accent};">${escapeHtml(meta.title)}</div>
           <div style="font-size:12.5px;color:#fff6e5;margin-top:2px;line-height:1.35;">${escapeHtml(meta.greeting)}</div>
@@ -388,7 +388,7 @@ function renderDialogueModal(): string {
 
   return `
     <div style="display:flex;gap:16px;align-items:flex-start;padding:4px 4px 8px;">
-      <img src="${prof.avatarPath}" alt="${escapeHtml(prof.name)}" style="width:104px;height:104px;border-radius:8px;border:2.5px solid #d6a868;object-fit:cover;flex-shrink:0;image-rendering:pixelated;background:#1a110c;box-shadow:0 4px 12px rgba(0,0,0,0.65);" />
+      <img src="${prof.avatarPath}" alt="${escapeHtml(prof.name)}" style="width:104px;height:104px;border-radius:8px;border:2.5px solid #d6a868;object-fit:cover;flex-shrink:0;background:#1a110c;box-shadow:0 4px 12px rgba(0,0,0,0.65);" />
       <div style="flex:1;min-width:0;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
           <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
@@ -460,7 +460,7 @@ function renderNoticeBoardModal(): string {
                 <div style="background:rgba(20,13,9,0.88);border:1.5px solid ${q.completed ? '#48bb78' : ready ? '#f6e05e' : '#6b4c35'};border-radius:6px;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:7px;">
                   <div>
                     <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
-                      <img src="${requester.avatarPath}" alt="${escapeHtml(requester.name)}" style="width:32px;height:32px;border-radius:5px;border:1px solid #b88b52;object-fit:cover;image-rendering:pixelated;flex-shrink:0;" />
+                      <img src="${requester.avatarPath}" alt="${escapeHtml(requester.name)}" style="width:32px;height:32px;border-radius:5px;border:1px solid #b88b52;object-fit:cover;flex-shrink:0;" />
                       <div style="min-width:0;">
                         <div style="font-size:12.5px;font-weight:800;color:#fef08a;">${escapeHtml(q.title)}</div>
                         <div style="font-size:11px;color:#d6c3a8;">Dari ${escapeHtml(requester.name)}</div>
@@ -495,7 +495,7 @@ function renderNoticeBoardModal(): string {
             const h = Math.min(5, Math.floor(pts / 20));
             return `
               <div class="vb-card" style="display:flex;align-items:center;gap:10px;">
-                <img src="${p.avatarPath}" alt="${escapeHtml(p.name)}" style="width:46px;height:46px;border-radius:6px;border:1.5px solid #b88b52;object-fit:cover;image-rendering:pixelated;flex-shrink:0;" />
+                <img src="${p.avatarPath}" alt="${escapeHtml(p.name)}" style="width:46px;height:46px;border-radius:6px;border:1.5px solid #b88b52;object-fit:cover;flex-shrink:0;" />
                 <div style="min-width:0;">
                   <div style="font-size:13px;font-weight:800;color:#fff6e5;">${escapeHtml(p.name)}</div>
                   <div style="font-size:11px;color:#d6c3a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.role)}</div>
@@ -528,7 +528,7 @@ function renderPrologueModal(): string {
         <img src="${page.art}" alt="${escapeHtml(page.title)}" style="width:100%;height:290px;object-fit:cover;display:block;" />
         <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,8,6,0.08) 45%,rgba(16,10,7,0.92) 100%);display:flex;align-items:flex-end;justify-content:space-between;padding:12px 16px;gap:12px;">
           <div style="display:flex;align-items:center;gap:12px;">
-            <img src="${page.speakerAvatar}" alt="${escapeHtml(page.speakerName)}" style="width:62px;height:62px;border-radius:8px;border:2px solid #f6e05e;object-fit:cover;image-rendering:pixelated;flex-shrink:0;background:#1a110c;" />
+            <img src="${page.speakerAvatar}" alt="${escapeHtml(page.speakerName)}" style="width:62px;height:62px;border-radius:8px;border:2px solid #f6e05e;object-fit:cover;flex-shrink:0;background:#1a110c;" />
             <div>
               <div style="font-size:11.5px;font-weight:800;color:#8ae0a8;letter-spacing:0.6px;text-transform:uppercase;">${escapeHtml(page.badge)}</div>
               <div style="font-size:19px;font-weight:800;color:#fef08a;margin-top:2px;">${escapeHtml(page.title)}</div>
@@ -593,7 +593,7 @@ function renderStoryEventModal(): string {
       <div style="position:relative;border-radius:8px;overflow:hidden;border:2px solid ${accentBorder};">
         <img src="${ev.bannerArt}" alt="${escapeHtml(ev.title)}" style="width:100%;height:132px;object-fit:cover;display:block;filter:brightness(0.75);" />
         <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,8,0.28) 0%,rgba(20,12,8,0.94) 100%);display:flex;align-items:flex-end;gap:12px;padding:12px 16px;">
-          <img src="${ev.speakerAvatar}" alt="${escapeHtml(ev.speakerName)}" style="width:66px;height:66px;border-radius:8px;border:2px solid ${accentBorder};object-fit:cover;image-rendering:pixelated;flex-shrink:0;background:#1a110c;" />
+          <img src="${ev.speakerAvatar}" alt="${escapeHtml(ev.speakerName)}" style="width:66px;height:66px;border-radius:8px;border:2px solid ${accentBorder};object-fit:cover;flex-shrink:0;background:#1a110c;" />
           <div>
             <div style="font-size:12px;font-weight:800;color:${titleColor};text-transform:uppercase;letter-spacing:0.5px;">${escapeHtml(ev.subtitle)}</div>
             <div style="font-size:19px;font-weight:800;color:#fff8ea;margin-top:2px;">${escapeHtml(ev.title)}</div>

@@ -8,6 +8,15 @@ import {
 } from '../src/systems/EconomySystem';
 import { GameStore } from '../src/systems/GameState';
 import {
+  getNpcRenderScale,
+  getNpcSheetConfig,
+  HD_NPC_IDS,
+  NPC_HD_FRAME_SIZE,
+  NPC_HD_RENDER_SCALE,
+  NPC_LEGACY_FRAME_SIZE,
+  usesUniformNpcAnims
+} from '../src/systems/NpcVisuals';
+import {
   ensureStoryAndRelations,
   NPC_PROFILES,
   triggerNpcSpecial
@@ -198,5 +207,24 @@ describe('Expanded Town, Specialist Shops, Inn & 8 NPCs', () => {
     const calm = computeNpcSeparationVector(100, 100, [{ x: 200, y: 200 }], 36);
     expect(calm.x).toBe(0);
     expect(calm.y).toBe(0);
+  });
+
+  it('routes Mira, Bram, and Garrick to 256x256 smooth HD spritesheets at 1/8 world scale with uniform 4-dir animations', () => {
+    for (const id of ['mira', 'bram', 'garrick'] as const) {
+      expect(HD_NPC_IDS.has(id)).toBe(true);
+      expect(getNpcSheetConfig(id)).toEqual({
+        path: `assets/sprites/npc_${id}_hd.png`,
+        frameSize: NPC_HD_FRAME_SIZE
+      });
+      expect(getNpcRenderScale(id)).toBeCloseTo(NPC_HD_RENDER_SCALE, 5);
+      expect(usesUniformNpcAnims(id)).toBe(true);
+    }
+
+    expect(getNpcSheetConfig('sera')).toEqual({
+      path: 'assets/sprites/npc_sera.png',
+      frameSize: NPC_LEGACY_FRAME_SIZE
+    });
+    expect(getNpcRenderScale('sera')).toBe(1);
+    expect(usesUniformNpcAnims('sera')).toBe(true);
   });
 });

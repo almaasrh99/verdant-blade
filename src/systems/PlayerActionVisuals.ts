@@ -2,7 +2,7 @@ import { FacingDir } from './FishingSystem';
 
 export const PLAYER_SHEET_COLS = 14;
 export const PLAYER_SHEET_ROWS = 4;
-export const PLAYER_FRAME_SIZE = 96;
+export const PLAYER_FRAME_SIZE = 256;
 export const PLAYER_RENDER_SCALE = 32 / PLAYER_FRAME_SIZE;
 export const PLAYER_WALK_HD_COLS = 8;
 export const PLAYER_WALK_HD_FRAMES = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -36,20 +36,25 @@ export const PLAYER_ACTION_ANIM_SPECS: Record<
 export function getFishingRodTipOffset(facing: FacingDir, frameIndex: number): { x: number; y: number } {
   const colIdx = frameIndex % PLAYER_SHEET_COLS;
   if (colIdx === 10) {
-    if (facing === 'down') return { x: 10.5, y: -9.5 };
-    if (facing === 'up') return { x: 12.5, y: -1.5 };
-    if (facing === 'right') return { x: -8.5, y: -10.5 };
-    return { x: 7.5, y: -10.5 };
+    if (facing === 'down') return { x: -12.5, y: -9.5 };
+    if (facing === 'up') return { x: 13.0, y: -11.0 };
+    if (facing === 'right') return { x: -13.0, y: -7.0 };
+    return { x: 12.5, y: -6.0 };
   }
   if (colIdx === 13) {
-    if (facing === 'down') return { x: 11.5, y: -8.5 };
-    if (facing === 'up') return { x: 12.5, y: -9.5 };
-    if (facing === 'right') return { x: 12.5, y: -5.5 };
-    return { x: -13.5, y: -5.5 };
+    if (facing === 'down') return { x: 14.0, y: -13.0 };
+    if (facing === 'up') return { x: 11.5, y: -12.0 };
+    if (facing === 'right') return { x: 13.5, y: -14.0 };
+    return { x: -13.5, y: -14.0 };
   }
-  const dip = colIdx === 12 ? 1 : 0;
-  if (facing === 'down') return { x: 10.5, y: 12.5 + dip };
-  if (facing === 'up') return { x: 7.5, y: -12.5 + dip };
-  if (facing === 'right') return { x: 14.5, y: -5.5 + dip };
-  return { x: -15.5, y: -5.5 + dip };
+  if (colIdx === 12) {
+    if (facing === 'down') return { x: -14.0, y: -3.0 };
+    if (facing === 'up') return { x: 14.0, y: -8.0 };
+    if (facing === 'right') return { x: 13.5, y: 0.0 };
+    return { x: -13.5, y: 0.0 };
+  }
+  if (facing === 'down') return { x: -14.0, y: -4.0 };
+  if (facing === 'up') return { x: 14.0, y: -9.0 };
+  if (facing === 'right') return { x: 14.0, y: -4.0 };
+  return { x: -14.0, y: -4.0 };
 }

@@ -1,5 +1,11 @@
 import Phaser from 'phaser';
 import {
+  ALL_NPC_IDS,
+  getNpcSheetConfig,
+  isHdNpc,
+  usesUniformNpcAnims
+} from '../systems/NpcVisuals';
+import {
   PLAYER_ACTION_ANIM_SPECS,
   PLAYER_FRAME_SIZE,
   PLAYER_SHEET_COLS,
@@ -16,18 +22,19 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     const w = this.cameras.main.width;
     const h = this.cameras.main.height;
-    const barBg = this.add.rectangle(w / 2, h / 2, 260, 14, 0x1e293b);
-    const barFill = this.add.rectangle(w / 2 - 126, h / 2, 4, 8, 0x48bb78).setOrigin(0, 0.5);
+    const s = w / 960;
+    const barBg = this.add.rectangle(w / 2, h / 2, 260 * s, 14 * s, 0x1e293b);
+    const barFill = this.add.rectangle(w / 2 - 126 * s, h / 2, 4 * s, 8 * s, 0x48bb78).setOrigin(0, 0.5);
     this.add
-      .text(w / 2, h / 2 - 24, 'Memuat Project Verdant Blade...', {
+      .text(w / 2, h / 2 - 24 * s, 'Memuat Project Verdant Blade...', {
         fontFamily: 'Courier New',
-        fontSize: '14px',
+        fontSize: `${Math.round(14 * s)}px`,
         color: '#e2e8f0'
       })
       .setOrigin(0.5);
 
     this.load.on('progress', (p: number) => {
-      barFill.width = Math.max(4, Math.floor(252 * p));
+      barFill.width = Math.max(4 * s, Math.floor(252 * s * p));
     });
     this.load.once('complete', () => {
       barBg.destroy();
@@ -61,11 +68,11 @@ export class BootScene extends Phaser.Scene {
       frameWidth: PLAYER_FRAME_SIZE,
       frameHeight: PLAYER_FRAME_SIZE
     });
-    this.load.spritesheet('npc_mira', 'assets/sprites/npc_mira.png', { frameWidth: 32, frameHeight: 32 });
-    for (const npcKey of ['bram', 'garrick', 'sera', 'hana', 'elara', 'pip', 'rowan', 'finn', 'kael', 'torin']) {
-      this.load.spritesheet(`npc_${npcKey}`, `assets/sprites/npc_${npcKey}.png`, {
-        frameWidth: 32,
-        frameHeight: 32
+    for (const npcKey of ALL_NPC_IDS) {
+      const cfg = getNpcSheetConfig(npcKey);
+      this.load.spritesheet(`npc_${npcKey}`, cfg.path, {
+        frameWidth: cfg.frameSize,
+        frameHeight: cfg.frameSize
       });
     }
     this.load.spritesheet('animals', 'assets/sprites/animals.png', { frameWidth: 24, frameHeight: 24 });
@@ -111,21 +118,66 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.applyTextureFilterModes();
     this.createAtmosphereTextures();
     this.createPlayerAnims();
     this.createUniformNpcAnims();
-    this.anims.create({
-      key: 'mira_idle',
-      frames: [
-        { key: 'npc_mira', frame: 0 },
-        { key: 'npc_mira', frame: 2 },
-        { key: 'npc_mira', frame: 3 },
-        { key: 'npc_mira', frame: 0 }
-      ],
-      frameRate: 1.8,
-      repeat: -1
-    });
+    if (!usesUniformNpcAnims('mira')) {
+      this.anims.create({
+        key: 'mira_idle',
+        frames: [
+          { key: 'npc_mira', frame: 0 },
+          { key: 'npc_mira', frame: 2 },
+          { key: 'npc_mira', frame: 3 },
+          { key: 'npc_mira', frame: 0 }
+        ],
+        frameRate: 1.8,
+        repeat: -1
+      });
+    }
     this.scene.start('TitleScene');
+  }
+
+  /** Keep legacy pixel tiles/props crisp with NEAREST while HD 256x256 sprites & text render smooth LINEAR. */
+  private applyTextureFilterModes(): void {
+    const pixelKeys = [
+      'tileset',
+      'farmhouse_ext',
+      'shop_stall',
+      'material_shop',
+      'gear_smith',
+      'inn_tavern',
+      'ranch_barn',
+      'dungeon_arch',
+      'ranger_cabin',
+      'mountain_camp',
+      'fisherman_dock',
+      'dock_boat',
+      'dock_details',
+      'animals',
+      'prey',
+      'town_props',
+      'interior_props',
+      'crops',
+      'monsters',
+      'boss',
+      'trees',
+      'objects',
+      'icons',
+      'fx',
+      ...ALL_NPC_IDS.filter((id) => !isHdNpc(id)).map((id) => `npc_${id}`)
+    ];
+    for (const key of pixelKeys) {
+      if (this.textures.exists(key)) {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      }
+    }
+    const smoothKeys = ['player', 'player_walk', ...ALL_NPC_IDS.filter((id) => isHdNpc(id)).map((id) => `npc_${id}`)];
+    for (const key of smoothKeys) {
+      if (this.textures.exists(key)) {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+      }
+    }
   }
 
   private createAtmosphereTextures(): void {
@@ -247,7 +299,8 @@ export class BootScene extends Phaser.Scene {
 
   private createUniformNpcAnims(): void {
     const dirs: ('down' | 'up' | 'left' | 'right')[] = ['down', 'up', 'left', 'right'];
-    for (const npcKey of ['bram', 'garrick', 'sera', 'hana', 'elara', 'pip', 'rowan', 'finn', 'kael', 'torin']) {
+    for (const npcKey of ALL_NPC_IDS) {
+      if (!usesUniformNpcAnims(npcKey)) continue;
       const tex = `npc_${npcKey}`;
       dirs.forEach((dir, row) => {
         const base = row * 4;
