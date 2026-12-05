@@ -18,8 +18,20 @@ export const ALL_NPC_IDS: readonly NpcId[] = [
   'torin'
 ];
 
-/** NPCs upgraded to 96x96 (384x384, 4x4) HD spritesheets matching player_hd.png art style & tone. */
-export const HD_NPC_IDS: ReadonlySet<NpcId> = new Set<NpcId>(['mira', 'bram', 'garrick']);
+/** NPCs upgraded to 256x256 (1024x1024, 4x4) smooth HD spritesheets matching player_hd.png art style & tone. */
+export const HD_NPC_IDS: ReadonlySet<NpcId> = new Set<NpcId>([
+  'mira',
+  'bram',
+  'garrick',
+  'sera',
+  'hana',
+  'elara',
+  'pip',
+  'rowan',
+  'finn',
+  'kael',
+  'torin'
+]);
 
 export function isHdNpc(id: NpcId): boolean {
   return HD_NPC_IDS.has(id);

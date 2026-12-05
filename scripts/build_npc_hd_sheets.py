@@ -90,6 +90,120 @@ NPC_SPECS: List[NpcHdSpec] = [
         skin_sh_delta=(6.0, -14.0, -24.0),
         skin_min_b=80,
     ),
+    NpcHdSpec(
+        npc_id="sera",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_sera.bmp"),
+        target_h=83,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (3, 1, False), (2, 2, True), (2, 3, True)],    # Left
+            [(3, 0, False), (2, 1, False), (2, 2, False), (2, 3, False)],  # Right
+        ],
+        skin_hi_delta=(3.0, 7.0, 31.0),
+        skin_sh_delta=(-10.0, -4.0, 34.0),
+        skin_min_b=62,
+        protect_cream_apron=True,
+    ),
+    NpcHdSpec(
+        npc_id="rowan",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_rowan.bmp"),
+        target_h=85,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (3, 1, False), (2, 2, True), (2, 3, True)],    # Left
+            [(2, 0, True), (2, 1, False), (2, 2, False), (2, 3, False)],   # Right
+        ],
+        skin_hi_delta=(5.0, -4.0, -13.0),
+        skin_sh_delta=(-5.0, -13.0, -12.0),
+        skin_min_b=92,
+    ),
+    NpcHdSpec(
+        npc_id="pip",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_pip.bmp"),
+        target_h=77,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (3, 1, False), (2, 2, True), (2, 3, True)],    # Left
+            [(2, 0, True), (2, 1, False), (2, 2, False), (2, 3, False)],   # Right
+        ],
+        skin_hi_delta=(5.0, -1.0, 7.0),
+        skin_sh_delta=(3.0, 5.0, 38.0),
+        skin_min_b=56,
+    ),
+    NpcHdSpec(
+        npc_id="kael",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_kael.bmp"),
+        target_h=85,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (2, 1, True), (2, 2, True), (2, 3, True)],     # Left (100% symmetric)
+            [(2, 0, True), (2, 1, False), (2, 2, False), (2, 3, False)],   # Right
+        ],
+        skin_hi_delta=(-1.0, -4.0, -13.0),
+        skin_sh_delta=(6.0, 2.0, -12.0),
+        skin_min_b=96,
+    ),
+    NpcHdSpec(
+        npc_id="elara",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_elara.bmp"),
+        target_h=83,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (2, 1, True), (2, 2, True), (2, 0, False)],    # Left (100% symmetric + cyan flower on every frame!)
+            [(2, 0, True), (2, 1, False), (2, 2, False), (2, 0, True)],    # Right
+        ],
+        skin_hi_delta=(-1.0, -8.0, -14.0),
+        skin_sh_delta=(4.0, -4.0, -14.0),
+        skin_min_b=100,
+        protect_cream_apron=True,
+    ),
+    NpcHdSpec(
+        npc_id="finn",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_finn.bmp"),
+        target_h=85,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (2, 1, True), (2, 2, True), (2, 3, True)],     # Left (100% symmetric)
+            [(2, 0, True), (2, 1, False), (2, 2, False), (2, 3, False)],   # Right
+        ],
+        skin_hi_delta=(4.0, 2.0, -10.0),
+        skin_sh_delta=(6.0, 2.0, -10.0),
+        skin_min_b=96,
+    ),
+    NpcHdSpec(
+        npc_id="torin",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_torin.bmp"),
+        target_h=81,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (2, 2, True), (2, 3, True), (2, 0, False)],    # Left (100% symmetric)
+            [(2, 0, True), (2, 2, False), (2, 3, False), (2, 0, True)],    # Right
+        ],
+        skin_hi_delta=(4.0, 10.0, -4.0),
+        skin_sh_delta=(6.0, -2.0, -12.0),
+        skin_min_b=108,
+    ),
+    NpcHdSpec(
+        npc_id="hana",
+        bmp_path=os.path.join(SCRATCH_DIR, "hd_npc_hana.bmp"),
+        target_h=83,
+        cell_map=[
+            [(0, 0, False), (0, 1, False), (0, 2, False), (0, 3, False)],  # Down
+            [(1, 0, False), (1, 1, False), (1, 2, False), (1, 3, False)],  # Up
+            [(2, 0, False), (2, 1, False), (2, 2, False), (2, 3, False)],  # Left (100% symmetric)
+            [(2, 0, True), (2, 1, True), (2, 2, True), (2, 3, True)],      # Right
+        ],
+        skin_hi_delta=(-1.0, -8.0, -12.0),
+        skin_sh_delta=(4.0, 2.0, -8.0),
+        skin_min_b=92,
+    ),
 ]
 
 
@@ -104,6 +218,9 @@ def clean_npc_pockets(cell: Frame, protect_cream_apron: bool = False) -> None:
     pts_y = [y for y in range(ch) for x in range(cw) if cell[y][x][3] > 0]
     if not pts_y:
         return
+    pts_x = [x for y in range(ch) for x in range(cw) if cell[y][x][3] > 0]
+    min_x, max_x = min(pts_x), max(pts_x)
+    bw = max(1, max_x - min_x + 1)
     min_y, max_y = min(pts_y), max(pts_y)
     bh = max(1, max_y - min_y + 1)
 
@@ -124,13 +241,16 @@ def clean_npc_pockets(cell: Frame, protect_cream_apron: bool = False) -> None:
                         vis[ny][nx] = True
                         q.append((nx, ny))
 
+            cx_avg = sum(p[0] for p in comp) / len(comp)
             cy_avg = sum(p[1] for p in comp) / len(comp)
+            rel_x = (cx_avg - min_x) / bw
             rel_y = (cy_avg - min_y) / bh
-            # Clear pockets between legs/boots (rel_y >= 0.72) or enclosed elbow loops (rel_y >= 0.56 & large)
-            # Never touch face eye sclera (rel_y < 0.50) or Mira's scalloped collar/apron!
+            # Clear pockets between legs/boots (rel_y >= 0.74), enclosed elbow loops (rel_y >= 0.54),
+            # or outer staff/arm gaps (rel_y >= 0.38 outside center face/beard)
             in_leg_gap = rel_y >= 0.74 and len(comp) >= 12
             in_arm_loop = (not protect_cream_apron) and 0.54 <= rel_y <= 0.78 and len(comp) >= 18
-            if in_leg_gap or in_arm_loop:
+            in_staff_gap = (not protect_cream_apron) and rel_y >= 0.38 and len(comp) >= 60 and (rel_x < 0.32 or rel_x > 0.72)
+            if in_leg_gap or in_arm_loop or in_staff_gap:
                 for x, y in comp:
                     cell[y][x] = EMP
 

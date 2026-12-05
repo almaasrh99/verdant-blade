@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { ACTIVE_SKILLS, ITEMS } from '../src/data/items';
 import {
   buyShopItem,
   depositToShippingBin,
   getShopCatalog
 } from '../src/systems/EconomySystem';
 import { GameStore, MAX_INVENTORY_SLOTS } from '../src/systems/GameState';
+import {
+  getIconSheetConfig,
+  ICON_HD_COLS,
+  ICON_HD_FRAME_SIZE,
+  ICON_HD_ROWS,
+  ICON_WORLD_BASE_SCALE
+} from '../src/systems/IconVisuals';
 import { advanceInGameTime, transitionToNextDay } from '../src/systems/TimeSystem';
+import { iconStyle } from '../src/ui/UiStyles';
 
 describe('Economy, Time Cycle, Inventory Overflow & Save/Load', () => {
   it('pays out Shipping Bin at 08:00 AM and unlocks seasonal seeds via shipping quest', () => {
@@ -90,5 +99,38 @@ describe('Economy, Time Cycle, Inventory Overflow & Save/Load', () => {
     const store2 = new GameStore();
     expect(store2.loadGame()).toBe(true);
     expect(store2.state.player.gold).toBe(999);
+  });
+
+  it('maps all 81 registered items and 5 active skills to unique smooth 128x128 HD icon slots', () => {
+    const cfg = getIconSheetConfig();
+    expect(cfg).toEqual({
+      path: 'assets/sprites/icons_hd.png',
+      frameSize: ICON_HD_FRAME_SIZE,
+      cols: ICON_HD_COLS,
+      rows: ICON_HD_ROWS,
+      isHd: true
+    });
+    expect(ICON_WORLD_BASE_SCALE).toBeCloseTo(16 / 128, 6);
+
+    const allItems = Object.values(ITEMS);
+    expect(allItems).toHaveLength(81);
+    const seen = new Set<string>();
+    for (const item of allItems) {
+      expect(item.iconCol).toBeGreaterThanOrEqual(0);
+      expect(item.iconCol).toBeLessThan(ICON_HD_COLS);
+      expect(item.iconRow).toBeGreaterThanOrEqual(0);
+      expect(item.iconRow).toBeLessThan(ICON_HD_ROWS);
+      const key = `${item.iconRow},${item.iconCol}`;
+      expect(seen.has(key), `Duplicate icon slot ${key} for ${item.itemId}`).toBe(false);
+      seen.add(key);
+    }
+
+    const skillKeys = new Set(Object.values(ACTIVE_SKILLS).map((s) => `${s.iconRow},${s.iconCol}`));
+    expect(skillKeys.size).toBe(Object.keys(ACTIVE_SKILLS).length);
+
+    const css = iconStyle(8, 6, 32);
+    expect(css).toContain('icons_hd.png');
+    expect(css).toContain('image-rendering:auto');
+    expect(css).toContain('background-size:384px 224px');
   });
 });

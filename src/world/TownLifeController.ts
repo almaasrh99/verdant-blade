@@ -1,6 +1,10 @@
 import Phaser from 'phaser';
 import { soundManager } from '../audio/SoundManager';
 import { ITEMS } from '../data/items';
+import {
+  getVillageAnimalRenderScale,
+  getVillageAnimalShadowOffsetY
+} from '../systems/AnimalVisuals';
 import { getNpcRenderScale, usesUniformNpcAnims } from '../systems/NpcVisuals';
 import { gainSkillExp } from '../systems/SkillSystem';
 import { NpcId, SaveState, Weather, ZoneId } from '../types/game';
@@ -549,13 +553,17 @@ export class TownLifeController {
     x: number,
     y: number
   ): void {
-    const shScale = kind === 'cow' || kind === 'sheep' ? 0.72 : kind === 'bird' ? 0.32 : 0.48;
+    const shScale = kind === 'cow' ? 0.92 : kind === 'sheep' ? 0.78 : kind === 'bird' ? 0.34 : 0.52;
+    const shOffsetY = getVillageAnimalShadowOffsetY(kind);
     const shadow = this.scene.add
-      .image(x, y + 8, 'shadow_oval')
+      .image(x, y + shOffsetY, 'shadow_oval')
       .setScale(shScale, shScale)
       .setAlpha(0.28)
       .setDepth(DEPTH_SHADOW);
-    const sprite = this.scene.add.sprite(x, y, 'animals', row * 4).setDepth(calcYDepth(y + 8));
+    const sprite = this.scene.add
+      .sprite(x, y, 'animals', row * 4)
+      .setScale(getVillageAnimalRenderScale(kind))
+      .setDepth(calcYDepth(y + shOffsetY));
     this.animals.push({
       id,
       kind,
@@ -880,6 +888,7 @@ export class TownLifeController {
             const sp = 55 * (deltaMs / 1000);
             a.sprite.x += (dx / d) * sp;
             a.sprite.y += (dy / d) * sp;
+            a.sprite.flipX = dx > 0;
           }
           a.sprite.setFrame(a.row * 4 + 2 + (Math.floor(this.scene.time.now / 110) % 2));
           a.sprite.setDepth(DEPTH_AIR_FX);
@@ -887,10 +896,14 @@ export class TownLifeController {
           a.shadow.setScale(0.24, 0.24);
           a.shadow.setAlpha(atmos.sunShadow.alpha * 0.6);
         } else {
+          const birdFootY = getVillageAnimalShadowOffsetY('bird');
           a.sprite.setFrame(a.row * 4 + (Math.floor(this.scene.time.now / 500 + a.homeX) % 2));
-          a.sprite.setDepth(calcYDepth(a.sprite.y + 8));
-          a.shadow.setPosition(a.sprite.x + atmos.sunShadow.offsetX * 0.3, a.sprite.y + 7 + atmos.sunShadow.offsetY * 0.35);
-          a.shadow.setScale(0.32 * atmos.sunShadow.scaleX, 0.32);
+          a.sprite.setDepth(calcYDepth(a.sprite.y + birdFootY));
+          a.shadow.setPosition(
+            a.sprite.x + atmos.sunShadow.offsetX * 0.3,
+            a.sprite.y + birdFootY + atmos.sunShadow.offsetY * 0.35
+          );
+          a.shadow.setScale(0.34 * atmos.sunShadow.scaleX, 0.34);
           a.shadow.setAlpha(atmos.sunShadow.alpha);
         }
         continue;
@@ -944,9 +957,13 @@ export class TownLifeController {
           a.sprite.setFrame(a.row * 4 + 2 + (Math.floor(this.scene.time.now / 240) % 2));
         }
       }
-      a.sprite.setDepth(calcYDepth(a.sprite.y + 8));
-      const baseSh = a.kind === 'cow' || a.kind === 'sheep' ? 0.72 : 0.48;
-      a.shadow.setPosition(a.sprite.x + atmos.sunShadow.offsetX * 0.4, a.sprite.y + 7 + atmos.sunShadow.offsetY * 0.45);
+      const footY = getVillageAnimalShadowOffsetY(a.kind);
+      a.sprite.setDepth(calcYDepth(a.sprite.y + footY));
+      const baseSh = a.kind === 'cow' ? 0.92 : a.kind === 'sheep' ? 0.78 : 0.52;
+      a.shadow.setPosition(
+        a.sprite.x + atmos.sunShadow.offsetX * 0.4,
+        a.sprite.y + footY + atmos.sunShadow.offsetY * 0.45
+      );
       a.shadow.setScale(baseSh * atmos.sunShadow.scaleX, baseSh);
       a.shadow.setAlpha(atmos.sunShadow.alpha);
     }

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_WILD_PREY_KINDS,
+  getWildPreyHpBarOffsetY,
+  getWildPreyRenderScale,
+  getWildPreyShadowOffsetY,
+  getWildPreySheetConfig,
+  PREY_HD_FRAME_SIZE
+} from '../src/systems/AnimalVisuals';
+import {
   getFishingRodTipOffset,
   PLAYER_ACTION_ANIM_SPECS,
   PLAYER_FRAME_SIZE,
@@ -249,5 +257,20 @@ describe('Fishing & Hunting Package (Finn Pier, Baitless Rivers, Wild Game & Bow
     expect(getFishingRodTipOffset('right', 11).x).toBeGreaterThan(10);
     expect(getFishingRodTipOffset('left', 11).x).toBeLessThan(-10);
     expect(getFishingRodTipOffset('down', 12).y).toBe(getFishingRodTipOffset('down', 11).y + 1);
+
+    // Verify all 4 wild prey species use smooth 256x256 HD prey_hd.png with proportional scales
+    expect(getWildPreySheetConfig()).toEqual({
+      path: 'assets/sprites/prey_hd.png',
+      frameSize: PREY_HD_FRAME_SIZE,
+      isHd: true
+    });
+    expect(ALL_WILD_PREY_KINDS).toHaveLength(4);
+    expect(getWildPreyRenderScale('forest_deer')).toBeGreaterThan(getWildPreyRenderScale('mountain_ibex'));
+    expect(getWildPreyRenderScale('mountain_ibex')).toBeGreaterThan(getWildPreyRenderScale('wild_boar'));
+    expect(getWildPreyRenderScale('wild_boar')).toBeGreaterThan(getWildPreyRenderScale('wild_rabbit'));
+    for (const kind of ALL_WILD_PREY_KINDS) {
+      expect(getWildPreyShadowOffsetY(kind)).toBeGreaterThan(0);
+      expect(getWildPreyHpBarOffsetY(kind)).toBeGreaterThan(8);
+    }
   });
 });

@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { getVillageAnimalSheetConfig, getWildPreySheetConfig } from '../systems/AnimalVisuals';
+import { getIconSheetConfig } from '../systems/IconVisuals';
 import {
   ALL_NPC_IDS,
   getNpcSheetConfig,
@@ -75,8 +77,16 @@ export class BootScene extends Phaser.Scene {
         frameHeight: cfg.frameSize
       });
     }
-    this.load.spritesheet('animals', 'assets/sprites/animals.png', { frameWidth: 24, frameHeight: 24 });
-    this.load.spritesheet('prey', 'assets/sprites/prey.png', { frameWidth: 32, frameHeight: 32 });
+    const animalCfg = getVillageAnimalSheetConfig();
+    this.load.spritesheet('animals', animalCfg.path, {
+      frameWidth: animalCfg.frameSize,
+      frameHeight: animalCfg.frameSize
+    });
+    const preyCfg = getWildPreySheetConfig();
+    this.load.spritesheet('prey', preyCfg.path, {
+      frameWidth: preyCfg.frameSize,
+      frameHeight: preyCfg.frameSize
+    });
     this.load.spritesheet('town_props', 'assets/sprites/town_props.png', { frameWidth: 48, frameHeight: 48 });
     this.load.spritesheet('interior_props', 'assets/sprites/interior_props.png', {
       frameWidth: 32,
@@ -87,7 +97,11 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet('boss', 'assets/sprites/boss.png', { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet('trees', 'assets/sprites/trees_sheet.png', { frameWidth: 48, frameHeight: 56 });
     this.load.spritesheet('objects', 'assets/sprites/objects.png', { frameWidth: 32, frameHeight: 32 });
-    this.load.spritesheet('icons', 'assets/sprites/icons.png', { frameWidth: 16, frameHeight: 16 });
+    const iconCfg = getIconSheetConfig();
+    this.load.spritesheet('icons', iconCfg.path, {
+      frameWidth: iconCfg.frameSize,
+      frameHeight: iconCfg.frameSize
+    });
     this.load.spritesheet('fx', 'assets/sprites/fx.png', { frameWidth: 24, frameHeight: 24 });
 
     // Chiptune BGM & SFX
@@ -154,8 +168,6 @@ export class BootScene extends Phaser.Scene {
       'fisherman_dock',
       'dock_boat',
       'dock_details',
-      'animals',
-      'prey',
       'town_props',
       'interior_props',
       'crops',
@@ -163,7 +175,6 @@ export class BootScene extends Phaser.Scene {
       'boss',
       'trees',
       'objects',
-      'icons',
       'fx',
       ...ALL_NPC_IDS.filter((id) => !isHdNpc(id)).map((id) => `npc_${id}`)
     ];
@@ -172,7 +183,14 @@ export class BootScene extends Phaser.Scene {
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
       }
     }
-    const smoothKeys = ['player', 'player_walk', ...ALL_NPC_IDS.filter((id) => isHdNpc(id)).map((id) => `npc_${id}`)];
+    const smoothKeys = [
+      'player',
+      'player_walk',
+      'animals',
+      'prey',
+      'icons',
+      ...ALL_NPC_IDS.filter((id) => isHdNpc(id)).map((id) => `npc_${id}`)
+    ];
     for (const key of smoothKeys) {
       if (this.textures.exists(key)) {
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);

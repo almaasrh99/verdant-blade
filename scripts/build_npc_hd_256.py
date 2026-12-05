@@ -25,6 +25,14 @@ TARGET_H_256: Dict[str, int] = {
     "mira": 220,
     "bram": 228,
     "garrick": 232,
+    "sera": 222,
+    "rowan": 228,
+    "pip": 206,
+    "kael": 228,
+    "elara": 222,
+    "finn": 228,
+    "torin": 216,
+    "hana": 222,
 }
 
 
@@ -227,7 +235,16 @@ def harmonize_npc_smooth_256(fr: Frame, spec: NpcHdSpec) -> Frame:
             ):
                 if spec.npc_id == "mira" and (g < 142 or (r - g) > 84):
                     continue
+                if spec.npc_id == "sera" and (y96 <= 28 or (y96 >= 42 and x96 <= 38) or (y96 >= 42 and x96 >= 58)):
+                    if r < 230:
+                        continue
+                if spec.npc_id == "pip" and y96 <= 32:
+                    continue
                 if spec.npc_id == "bram" and (y96 <= 26 or (y96 >= 52 and 36 <= x96 <= 60 and r < 222)):
+                    continue
+                if spec.npc_id in ("hana", "finn") and y96 <= 30:
+                    continue
+                if spec.npc_id == "torin" and (y96 <= 26 or y96 >= 52):
                     continue
                 t = max(0.0, min(1.0, (r - 205.0) / 38.0))
                 dr = sh_dr * (1.0 - t) + hi_dr * t

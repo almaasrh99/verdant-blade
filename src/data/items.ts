@@ -136,7 +136,7 @@ export const ITEMS: Record<string, ItemData> = {
     maxStack: 1,
     description: 'Perisai besi kokoh untuk Short Sword. Menambah +11 DEF dan +4 MDEF.',
     iconCol: 5,
-    iconRow: 0,
+    iconRow: 5,
     shieldStats: { def: 11, mdef: 4, maxHp: 15 }
   },
   verdant_charm: {
@@ -172,7 +172,7 @@ export const ITEMS: Record<string, ItemData> = {
     maxStack: 1,
     description: 'Cangkul besi kuat. Tahan tombol aksi (Charge) untuk mencangkul 3 tile berurutan.',
     iconCol: 6,
-    iconRow: 0,
+    iconRow: 5,
     toolTier: { toolType: 'hoe', tier: 2, chargeRadius: 'line3', rpCost: 4 }
   },
   seasoned_hoe: {
@@ -182,8 +182,8 @@ export const ITEMS: Record<string, ItemData> = {
     basePrice: 360,
     maxStack: 1,
     description: 'Cangkul master. Charge untuk mencangkul area 3x3 sekaligus.',
-    iconCol: 6,
-    iconRow: 0,
+    iconCol: 7,
+    iconRow: 5,
     toolTier: { toolType: 'hoe', tier: 3, chargeRadius: 'area3x3', rpCost: 6 }
   },
   cheap_watering_can: {
@@ -204,8 +204,8 @@ export const ITEMS: Record<string, ItemData> = {
     basePrice: 160,
     maxStack: 1,
     description: 'Penyiram besi. Charge untuk menyiram 3 tile berurutan.',
-    iconCol: 7,
-    iconRow: 0,
+    iconCol: 8,
+    iconRow: 5,
     toolTier: { toolType: 'watering_can', tier: 2, chargeRadius: 'line3', rpCost: 3 }
   },
   seasoned_watering_can: {
@@ -215,8 +215,8 @@ export const ITEMS: Record<string, ItemData> = {
     basePrice: 360,
     maxStack: 1,
     description: 'Penyiram master. Charge untuk menyiram area 3x3 sekaligus.',
-    iconCol: 7,
-    iconRow: 0,
+    iconCol: 9,
+    iconRow: 5,
     toolTier: { toolType: 'watering_can', tier: 3, chargeRadius: 'area3x3', rpCost: 5 }
   },
   fertilizer: {
@@ -253,8 +253,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 55,
     maxStack: 99,
     description: 'Benih stroberi (4 hari, panen berulang tiap 2 hari). Optimal di Semi.',
-    iconCol: 9,
-    iconRow: 0,
+    iconCol: 10,
+    iconRow: 5,
     seedCropId: 'strawberry'
   },
   moonblossom_seed: {
@@ -265,8 +265,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 75,
     maxStack: 99,
     description: 'Bunga rune berkilau pemulih RP (3 hari). Optimal di Semi & Dingin.',
-    iconCol: 9,
-    iconRow: 0,
+    iconCol: 11,
+    iconRow: 5,
     seedCropId: 'moonblossom'
   },
   pumpkin_seed: {
@@ -277,8 +277,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 90,
     maxStack: 99,
     description: 'Labu bernilai jual tinggi (4 hari). Terbuka setelah mengirim 5 Turnip. Optimal di Panas & Gugur.',
-    iconCol: 9,
-    iconRow: 0,
+    iconCol: 0,
+    iconRow: 6,
     seedCropId: 'pumpkin'
   },
   fire_pepper_seed: {
@@ -289,8 +289,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 120,
     maxStack: 99,
     description: 'Cabai api peningkat ATK masakan (4 hari, panen ulang). Terbuka setelah mengirim 5 Strawberry.',
-    iconCol: 9,
-    iconRow: 0,
+    iconCol: 1,
+    iconRow: 6,
     seedCropId: 'fire_pepper'
   },
 
@@ -444,8 +444,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 28,
     maxStack: 99,
     description: 'Batu padat dari kebun dan gua. Upgrade senjata: elemen Tanah +4 ATK.',
-    iconCol: 3,
-    iconRow: 1,
+    iconCol: 2,
+    iconRow: 6,
     upgradeBonuses: { stats: { atk: 4, def: 2 }, elementOverride: 'earth' }
   },
   bramble_core: {
@@ -524,8 +524,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 260,
     maxStack: 99,
     description: 'Ramuan bulan: memulihkan 60 HP & 110 RP, plus buff +10 MATK selama 120 dtk.',
-    iconCol: 2,
-    iconRow: 2,
+    iconCol: 7,
+    iconRow: 6,
     consumableEffect: {
       hpRestore: 60,
       rpRestore: 110,
@@ -540,8 +540,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 340,
     maxStack: 99,
     description: 'Rebusan labu: memulihkan 130 HP & 60 RP, plus buff +10 DEF selama 150 dtk.',
-    iconCol: 0,
-    iconRow: 2,
+    iconCol: 4,
+    iconRow: 6,
     consumableEffect: {
       hpRestore: 130,
       rpRestore: 60,
@@ -556,8 +556,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 360,
     maxStack: 99,
     description: 'Hidangan pedas: memulihkan 95 HP & 75 RP, plus buff +12 ATK selama 150 dtk.',
-    iconCol: 0,
-    iconRow: 2,
+    iconCol: 5,
+    iconRow: 6,
     consumableEffect: {
       hpRestore: 95,
       rpRestore: 75,
@@ -620,8 +620,8 @@ export const ITEMS: Record<string, ItemData> = {
     buyPrice: 225,
     maxStack: 99,
     description: 'Fondue susu & telur khas peternakan: pulih 90 HP & 85 RP plus +6 ATK/DEF.',
-    iconCol: 0,
-    iconRow: 2,
+    iconCol: 6,
+    iconRow: 6,
     consumableEffect: {
       hpRestore: 90,
       rpRestore: 85,
@@ -635,8 +635,8 @@ export const ITEMS: Record<string, ItemData> = {
     basePrice: 1,
     maxStack: 99,
     description: 'Masakan gosong akibat gagal memasak. Hanya memulihkan 5 HP.',
-    iconCol: 11,
-    iconRow: 1,
+    iconCol: 3,
+    iconRow: 6,
     consumableEffect: { hpRestore: 5, rpRestore: 0 }
   },
 
@@ -696,8 +696,8 @@ export const ITEMS: Record<string, ItemData> = {
     basePrice: 320,
     maxStack: 1,
     description: 'Membuka Active Skill Earth Spike: memanggil pilar tanah penghancur musuh.',
-    iconCol: 4,
-    iconRow: 2,
+    iconCol: 8,
+    iconRow: 6,
     activeSkillUnlock: 'earth_spike'
   },
 
@@ -1124,7 +1124,7 @@ export const ACTIVE_SKILLS: Record<string, ActiveSkillDef> = {
     cooldownSec: 8,
     element: 'earth',
     powerMultiplier: 2.4,
-    iconCol: 4,
-    iconRow: 2
+    iconCol: 8,
+    iconRow: 6
   }
 };

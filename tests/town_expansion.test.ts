@@ -6,14 +6,21 @@ import {
   INN_REST_FEE_GOLD,
   restAtInn
 } from '../src/systems/EconomySystem';
+import {
+  ALL_VILLAGE_ANIMAL_KINDS,
+  ANIMAL_HD_FRAME_SIZE,
+  getVillageAnimalRenderScale,
+  getVillageAnimalShadowOffsetY,
+  getVillageAnimalSheetConfig
+} from '../src/systems/AnimalVisuals';
 import { GameStore } from '../src/systems/GameState';
 import {
+  ALL_NPC_IDS,
   getNpcRenderScale,
   getNpcSheetConfig,
   HD_NPC_IDS,
   NPC_HD_FRAME_SIZE,
   NPC_HD_RENDER_SCALE,
-  NPC_LEGACY_FRAME_SIZE,
   usesUniformNpcAnims
 } from '../src/systems/NpcVisuals';
 import {
@@ -209,8 +216,9 @@ describe('Expanded Town, Specialist Shops, Inn & 8 NPCs', () => {
     expect(calm.y).toBe(0);
   });
 
-  it('routes Mira, Bram, and Garrick to 256x256 smooth HD spritesheets at 1/8 world scale with uniform 4-dir animations', () => {
-    for (const id of ['mira', 'bram', 'garrick'] as const) {
+  it('routes all 11 village NPCs to 256x256 smooth HD spritesheets at 1/8 world scale with uniform 4-dir animations', () => {
+    expect(HD_NPC_IDS.size).toBe(ALL_NPC_IDS.length);
+    for (const id of ALL_NPC_IDS) {
       expect(HD_NPC_IDS.has(id)).toBe(true);
       expect(getNpcSheetConfig(id)).toEqual({
         path: `assets/sprites/npc_${id}_hd.png`,
@@ -219,12 +227,22 @@ describe('Expanded Town, Specialist Shops, Inn & 8 NPCs', () => {
       expect(getNpcRenderScale(id)).toBeCloseTo(NPC_HD_RENDER_SCALE, 5);
       expect(usesUniformNpcAnims(id)).toBe(true);
     }
+  });
 
-    expect(getNpcSheetConfig('sera')).toEqual({
-      path: 'assets/sprites/npc_sera.png',
-      frameSize: NPC_LEGACY_FRAME_SIZE
+  it('routes all 6 village & ranch animals to 256x256 smooth HD spritesheet with proportional species scales', () => {
+    const cfg = getVillageAnimalSheetConfig();
+    expect(cfg).toEqual({
+      path: 'assets/sprites/animals_hd.png',
+      frameSize: ANIMAL_HD_FRAME_SIZE,
+      isHd: true
     });
-    expect(getNpcRenderScale('sera')).toBe(1);
-    expect(usesUniformNpcAnims('sera')).toBe(true);
+    expect(ALL_VILLAGE_ANIMAL_KINDS).toHaveLength(6);
+    expect(getVillageAnimalRenderScale('cow')).toBeGreaterThan(getVillageAnimalRenderScale('sheep'));
+    expect(getVillageAnimalRenderScale('sheep')).toBeGreaterThan(getVillageAnimalRenderScale('cat'));
+    expect(getVillageAnimalRenderScale('cat')).toBeGreaterThan(getVillageAnimalRenderScale('chicken_white'));
+    expect(getVillageAnimalRenderScale('chicken_white')).toBeGreaterThan(getVillageAnimalRenderScale('bird'));
+    for (const kind of ALL_VILLAGE_ANIMAL_KINDS) {
+      expect(getVillageAnimalShadowOffsetY(kind)).toBeGreaterThan(0);
+    }
   });
 });

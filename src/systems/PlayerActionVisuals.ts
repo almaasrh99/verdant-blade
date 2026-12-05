@@ -37,24 +37,24 @@ export function getFishingRodTipOffset(facing: FacingDir, frameIndex: number): {
   const colIdx = frameIndex % PLAYER_SHEET_COLS;
   if (colIdx === 10) {
     if (facing === 'down') return { x: -12.5, y: -9.5 };
-    if (facing === 'up') return { x: 13.0, y: -11.0 };
-    if (facing === 'right') return { x: -13.0, y: -7.0 };
-    return { x: 12.5, y: -6.0 };
+    if (facing === 'up') return { x: 12.5, y: -10.5 };
+    if (facing === 'right') return { x: -14.0, y: -7.5 };
+    return { x: 14.0, y: -7.5 };
   }
   if (colIdx === 13) {
-    if (facing === 'down') return { x: 14.0, y: -13.0 };
-    if (facing === 'up') return { x: 11.5, y: -12.0 };
-    if (facing === 'right') return { x: 13.5, y: -14.0 };
-    return { x: -13.5, y: -14.0 };
+    if (facing === 'down') return { x: 14.0, y: -13.5 };
+    if (facing === 'up') return { x: 12.0, y: -12.5 };
+    if (facing === 'right') return { x: 13.0, y: -13.0 };
+    return { x: -13.0, y: -13.0 };
   }
   if (colIdx === 12) {
     if (facing === 'down') return { x: -14.0, y: -3.0 };
-    if (facing === 'up') return { x: 14.0, y: -8.0 };
-    if (facing === 'right') return { x: 13.5, y: 0.0 };
-    return { x: -13.5, y: 0.0 };
+    if (facing === 'up') return { x: 13.5, y: -7.5 };
+    if (facing === 'right') return { x: 14.0, y: -3.0 };
+    return { x: -14.0, y: -3.0 };
   }
   if (facing === 'down') return { x: -14.0, y: -4.0 };
-  if (facing === 'up') return { x: 14.0, y: -9.0 };
+  if (facing === 'up') return { x: 13.5, y: -8.0 };
   if (facing === 'right') return { x: 14.0, y: -4.0 };
   return { x: -14.0, y: -4.0 };
 }

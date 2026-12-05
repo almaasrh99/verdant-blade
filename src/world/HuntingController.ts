@@ -1,6 +1,11 @@
 import Phaser from 'phaser';
 import { soundManager } from '../audio/SoundManager';
 import { ITEMS } from '../data/items';
+import {
+  getWildPreyHpBarOffsetY,
+  getWildPreyRenderScale,
+  getWildPreyShadowOffsetY
+} from '../systems/AnimalVisuals';
 import { gameStore } from '../systems/GameState';
 import {
   calculateHuntHitDamage,
@@ -109,22 +114,26 @@ export class HuntingController {
     solids: readonly SolidRect[]
   ): void {
     const pos = this.findSafeSpawnPos(tx, ty, zone, solids);
+    const shOffsetY = getWildPreyShadowOffsetY(spec.preyId);
+    const hpOffsetY = getWildPreyHpBarOffsetY(spec.preyId);
+    const shScale = spec.preyId === 'wild_rabbit' ? 0.44 : spec.preyId === 'wild_boar' ? 0.84 : 0.82;
     const shadow = this.scene.add
-      .image(pos.x, pos.y + 10, 'shadow_oval')
-      .setScale(spec.preyId === 'wild_rabbit' ? 0.56 : 0.78)
+      .image(pos.x, pos.y + shOffsetY, 'shadow_oval')
+      .setScale(shScale)
       .setAlpha(0.32)
       .setDepth(DEPTH_SHADOW);
 
     const sprite = this.scene.add
       .sprite(pos.x, pos.y, 'prey', spec.spriteRow * 4)
-      .setDepth(calcYDepth(pos.y));
+      .setScale(getWildPreyRenderScale(spec.preyId))
+      .setDepth(calcYDepth(pos.y + shOffsetY));
 
     const hpBarBg = this.scene.add
-      .rectangle(pos.x, pos.y - 16, 20, 3, 0x1a202c, 0.85)
+      .rectangle(pos.x, pos.y - hpOffsetY, 20, 3, 0x1a202c, 0.85)
       .setDepth(DEPTH_FLOAT_TEXT - 20)
       .setVisible(false);
     const hpBarFill = this.scene.add
-      .rectangle(pos.x - 10, pos.y - 16, 20, 3, 0xf6ad55, 1)
+      .rectangle(pos.x - 10, pos.y - hpOffsetY, 20, 3, 0xf6ad55, 1)
       .setOrigin(0, 0.5)
       .setDepth(DEPTH_FLOAT_TEXT - 19)
       .setVisible(false);
@@ -247,14 +256,16 @@ export class HuntingController {
         p.sprite.setFrame(p.spec.spriteRow * 4);
       }
 
-      p.sprite.setPosition(p.x, p.y).setDepth(calcYDepth(p.y + 8));
+      const footY = getWildPreyShadowOffsetY(p.spec.preyId);
+      const hpOffsetY = getWildPreyHpBarOffsetY(p.spec.preyId);
+      p.sprite.setPosition(p.x, p.y).setDepth(calcYDepth(p.y + footY));
       p.shadow
-        .setPosition(p.x + sun.offsetX * 0.65, p.y + 8 + sun.offsetY * 0.45)
+        .setPosition(p.x + sun.offsetX * 0.65, p.y + footY + sun.offsetY * 0.45)
         .setAlpha(sun.alpha * 0.9);
       if (p.hp < p.spec.maxHp) {
-        p.hpBarBg.setPosition(p.x, p.y - 16).setVisible(true);
+        p.hpBarBg.setPosition(p.x, p.y - hpOffsetY).setVisible(true);
         p.hpBarFill
-          .setPosition(p.x - 10, p.y - 16)
+          .setPosition(p.x - 10, p.y - hpOffsetY)
           .setVisible(true)
           .setSize(Math.max(1, Math.round(20 * (p.hp / p.spec.maxHp))), 3);
       }

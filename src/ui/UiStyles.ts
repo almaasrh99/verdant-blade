@@ -1,12 +1,14 @@
 import { ITEMS } from '../data/items';
+import { getIconSheetConfig } from '../systems/IconVisuals';
 
 export function iconStyle(iconCol: number, iconRow: number, sizePx = 32): string {
-  const scale = sizePx / 16;
-  const sheetW = 192 * scale;
-  const sheetH = 96 * scale;
-  const bx = -iconCol * 16 * scale;
-  const by = -iconRow * 16 * scale;
-  return `width:${sizePx}px;height:${sizePx}px;display:inline-block;flex-shrink:0;background-image:url('assets/sprites/icons.png');background-size:${sheetW}px ${sheetH}px;background-position:${bx}px ${by}px;image-rendering:pixelated;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.65));`;
+  const cfg = getIconSheetConfig();
+  const sheetW = cfg.cols * sizePx;
+  const sheetH = cfg.rows * sizePx;
+  const bx = -iconCol * sizePx;
+  const by = -iconRow * sizePx;
+  const rendering = cfg.isHd ? 'auto' : 'pixelated';
+  return `width:${sizePx}px;height:${sizePx}px;display:inline-block;flex-shrink:0;background-image:url('${cfg.path}');background-size:${sheetW}px ${sheetH}px;background-position:${bx}px ${by}px;image-rendering:${rendering};filter:drop-shadow(0 2px 2px rgba(0,0,0,0.65));`;
 }
 
 export function renderIconHtml(itemId: string, sizePx = 32): string {

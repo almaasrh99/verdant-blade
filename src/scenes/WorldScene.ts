@@ -18,6 +18,7 @@ import {
   recordFishCatch,
   rollBiteDelayMs
 } from '../systems/FishingSystem';
+import { ICON_HD_COLS, ICON_WORLD_BASE_SCALE } from '../systems/IconVisuals';
 import { getFishingRodTipOffset, PLAYER_RENDER_SCALE } from '../systems/PlayerActionVisuals';
 import { gameStore } from '../systems/GameState';
 import { gainSkillExp, getDerivedStats } from '../systems/SkillSystem';
@@ -2296,13 +2297,13 @@ export class WorldScene extends Phaser.Scene {
   private spawnHeldItemBadge(itemId: string, durationMs = 280): void {
     const def = ITEMS[itemId];
     if (!def) return;
-    const frame = def.iconRow * 12 + def.iconCol;
+    const frame = def.iconRow * ICON_HD_COLS + def.iconCol;
     const vec = this.facingVector();
     const ox = vec.x !== 0 ? vec.x * 11 : 9;
     const oy = vec.y < 0 ? -13 : vec.y > 0 ? 5 : -8;
     const badge = this.add
       .sprite(this.player.x + ox, this.player.y + oy, 'icons', frame)
-      .setScale(0.66)
+      .setScale(0.66 * ICON_WORLD_BASE_SCALE)
       .setDepth(DEPTH_SPEECH_BUBBLE);
     this.tweens.add({
       targets: badge,
@@ -2346,10 +2347,10 @@ export class WorldScene extends Phaser.Scene {
   private spawnCaughtFishVisual(fromX: number, fromY: number, itemId: string): void {
     const def = ITEMS[itemId];
     if (!def) return;
-    const frame = def.iconRow * 12 + def.iconCol;
+    const frame = def.iconRow * ICON_HD_COLS + def.iconCol;
     const fish = this.add
       .sprite(fromX, fromY, 'icons', frame)
-      .setScale(0.85)
+      .setScale(0.85 * ICON_WORLD_BASE_SCALE)
       .setDepth(DEPTH_SPEECH_BUBBLE + 1);
     const destX = this.player.x;
     const destY = this.player.y - 16;
