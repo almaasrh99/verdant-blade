@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { TREE_HD_RENDER_SCALE } from '../systems/BuildingVisuals';
 import { computeRiverFishSpots, isFishableWaterTile } from '../systems/FishingSystem';
 import { Weather, ZoneId } from '../types/game';
 import { AtmosphereSnapshot, computeAtmosphereSnapshot, isOutdoorZone } from './AtmosphereMath';
@@ -219,7 +220,7 @@ export class AmbientWorldController {
         const bush = this.scene.add
           .sprite(px, py, 'trees', 2)
           .setOrigin(0.5, 0.85)
-          .setScale(0.75)
+          .setScale(TREE_HD_RENDER_SCALE * 0.75)
           .setDepth(calcYDepth(py));
         this.objects.push(bush);
         this.bushes.push(bush);
@@ -227,34 +228,34 @@ export class AmbientWorldController {
 
       this.spawnClouds(mapW, mapH, 7);
       this.spawnZoneLights(zone, [
-        [6 * TILE_SIZE + 8, 5 * TILE_SIZE + 12, 1.05], // Farmhouse window
-        [8 * TILE_SIZE + 8, 5 * TILE_SIZE + 12, 0.95], // Farmhouse right window
-        [20 * TILE_SIZE + 6, 5 * TILE_SIZE + 2, 0.95], // Mira Seed Stall lantern
-        [28 * TILE_SIZE, 5 * TILE_SIZE + 2, 1.05], // Bram Material Shop
-        [36 * TILE_SIZE + 8, 5 * TILE_SIZE + 2, 1.15], // Garrick Forge Shop
-        [34 * TILE_SIZE + 8, 13 * TILE_SIZE + 10, 1.25], // Verdant Inn left window
-        [37 * TILE_SIZE + 8, 13 * TILE_SIZE + 10, 1.25], // Verdant Inn right window
-        [5.5 * TILE_SIZE, 23 * TILE_SIZE + 10, 1.05], // Ranch Barn lantern
-        [43 * TILE_SIZE + 2, 22 * TILE_SIZE + 14, 1.0], // Finn Boathouse window
-        [46 * TILE_SIZE + 2, 23 * TILE_SIZE + 4, 1.15] // Finn Boathouse hanging lantern
+        [6.5 * TILE_SIZE + 8, 5.5 * TILE_SIZE + 8, 1.05], // Farmhouse left window
+        [9.5 * TILE_SIZE + 8, 5.5 * TILE_SIZE + 8, 0.95], // Farmhouse right window
+        [26 * TILE_SIZE, 6 * TILE_SIZE + 2, 1.0], // Mira Seed Stall lanterns
+        [38 * TILE_SIZE, 5.5 * TILE_SIZE + 4, 1.1], // Bram Material Shop
+        [51 * TILE_SIZE, 5.5 * TILE_SIZE + 4, 1.2], // Garrick Forge Shop
+        [48 * TILE_SIZE + 8, 19 * TILE_SIZE + 8, 1.25], // Verdant Inn left window
+        [52 * TILE_SIZE + 8, 19 * TILE_SIZE + 8, 1.25], // Verdant Inn right window
+        [7 * TILE_SIZE, 29 * TILE_SIZE + 10, 1.05], // Ranch Barn lantern
+        [59.5 * TILE_SIZE + 8, 29 * TILE_SIZE + 12, 1.0], // Finn Boathouse window
+        [63 * TILE_SIZE + 4, 29 * TILE_SIZE + 6, 1.15] // Finn Boathouse hanging lantern
       ]);
 
       // Warm Pier Harbor Lantern Posts along the Grand T-Pier
-      this.addAdditiveLight(41 * TILE_SIZE + 8, 27 * TILE_SIZE + 8, 0xffa94d, 1.45, 0.56, 0.8, 'lantern', 0xfff0b3);
-      this.addAdditiveLight(44 * TILE_SIZE + 8, 27 * TILE_SIZE + 2, 0xffa94d, 1.55, 0.62, 2.1, 'lantern', 0xfff0b3);
-      this.addAdditiveLight(44 * TILE_SIZE + 8, 30 * TILE_SIZE + 14, 0xffa94d, 1.45, 0.54, 3.4, 'lantern', 0xfff0b3);
+      this.addAdditiveLight(56 * TILE_SIZE + 4, 37 * TILE_SIZE + 2, 0xffa94d, 1.5, 0.56, 0.8, 'lantern', 0xfff0b3);
+      this.addAdditiveLight(61 * TILE_SIZE + 8, 35 * TILE_SIZE + 2, 0xffa94d, 1.6, 0.62, 2.1, 'lantern', 0xfff0b3);
+      this.addAdditiveLight(61 * TILE_SIZE + 8, 41 * TILE_SIZE + 12, 0xffa94d, 1.5, 0.54, 3.4, 'lantern', 0xfff0b3);
 
       // Dungeon Portal mysterious Rune aura
-      this.addAdditiveLight(52 * TILE_SIZE + 8, 9 * TILE_SIZE + 12, 0x38d9a9, 1.45, 0.42, 1.7, 'rune', 0x9ae6b4);
+      this.addAdditiveLight(71 * TILE_SIZE + 8, 10 * TILE_SIZE + 12, 0x38d9a9, 1.55, 0.44, 1.7, 'rune', 0x9ae6b4);
 
       // Night lakeside moonlight sparkles
       const moonSpots: Array<[number, number, number]> = [
-        [43 * TILE_SIZE + 8, 26 * TILE_SIZE + 8, 0.36],
-        [46 * TILE_SIZE + 12, 27 * TILE_SIZE + 6, 0.44],
-        [42 * TILE_SIZE + 4, 30 * TILE_SIZE + 6, 0.4],
-        [47 * TILE_SIZE + 8, 29 * TILE_SIZE + 8, 0.38],
-        [45 * TILE_SIZE + 4, 31 * TILE_SIZE + 4, 0.42],
-        [37 * TILE_SIZE + 8, 32 * TILE_SIZE, 0.32]
+        [58 * TILE_SIZE + 8, 35 * TILE_SIZE + 8, 0.36],
+        [66 * TILE_SIZE + 12, 36 * TILE_SIZE + 6, 0.44],
+        [59 * TILE_SIZE + 4, 41 * TILE_SIZE + 6, 0.4],
+        [68 * TILE_SIZE + 8, 39 * TILE_SIZE + 8, 0.42],
+        [65 * TILE_SIZE + 4, 42 * TILE_SIZE + 4, 0.42],
+        [48 * TILE_SIZE + 8, 42 * TILE_SIZE + 8, 0.34]
       ];
       moonSpots.forEach(([mx, my, sc], i) => {
         const dot = this.scene.add
@@ -269,16 +270,16 @@ export class AmbientWorldController {
       });
 
       this.spawnOutdoorFireflies([
-        [10, 14], [14, 16], [19, 14], [22, 16], [24, 24],
-        [27, 26], [33, 25], [37, 26], [42, 26], [45, 29],
-        [44, 15], [47, 12], [49, 9], [43, 7], [48, 17],
-        [8, 28], [13, 30], [18, 32], [30, 14], [39, 16]
+        [10, 16], [15, 18], [23, 16], [28, 22], [31, 31],
+        [34, 34], [43, 30], [48, 34], [58, 34], [65, 39],
+        [61, 16], [65, 12], [68, 10], [60, 7], [66, 22],
+        [10, 35], [16, 37], [24, 45], [38, 15], [50, 22]
       ]);
 
       // Daytime Butterflies
       if (weather !== 'rainy') {
         this.spawnButterflies([
-          [9, 13], [14, 15], [21, 15], [26, 23], [34, 24], [39, 27], [44, 14]
+          [9, 15], [15, 17], [25, 19], [31, 30], [44, 31], [58, 35], [64, 16]
         ]);
       }
     } else if (zone.id === 'wild_forest') {

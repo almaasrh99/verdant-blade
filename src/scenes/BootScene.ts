@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { getVillageAnimalSheetConfig, getWildPreySheetConfig } from '../systems/AnimalVisuals';
+import { getBuildingImagePath, getWorldPropSheetConfig, HD_BUILDING_IDS } from '../systems/BuildingVisuals';
 import { getIconSheetConfig } from '../systems/IconVisuals';
+import { getBossSheetConfig, getMonsterSheetConfig } from '../systems/MonsterVisuals';
 import {
   ALL_NPC_IDS,
   getNpcSheetConfig,
@@ -42,26 +44,33 @@ export class BootScene extends Phaser.Scene {
       barBg.destroy();
     });
 
-    // Generated 16-bit illustrations & backdrops
+    // Generated illustrations, HD Title Screen art, & backdrops
     this.load.image('title_bg', 'assets/art/title_bg.jpg');
+    this.load.image('title_bg_hd', 'assets/art/title_bg_hd.jpg');
+    this.load.image('title_hero_art', 'assets/art/title_hero_art.png');
+    this.load.image('title_mira_art', 'assets/art/title_mira_art.png');
+    this.load.image('title_logo_hd', 'assets/art/title_logo_hd.png');
     this.load.image('bg_dungeon', 'assets/art/bg_dungeon.jpg');
 
     // Dedicated native-resolution buildings & archways
-    this.load.image('farmhouse_ext', 'assets/sprites/farmhouse_ext.png');
-    this.load.image('shop_stall', 'assets/sprites/shop_stall.png');
-    this.load.image('material_shop', 'assets/sprites/material_shop.png');
-    this.load.image('gear_smith', 'assets/sprites/gear_smith.png');
-    this.load.image('inn_tavern', 'assets/sprites/inn_tavern.png');
-    this.load.image('ranch_barn', 'assets/sprites/ranch_barn.png');
-    this.load.image('dungeon_arch', 'assets/sprites/dungeon_arch.png');
-    this.load.image('ranger_cabin', 'assets/sprites/ranger_cabin.png');
-    this.load.image('mountain_camp', 'assets/sprites/mountain_camp.png');
-    this.load.image('fisherman_dock', 'assets/sprites/fisherman_dock.png');
-    this.load.image('dock_boat', 'assets/sprites/dock_boat.png');
-    this.load.spritesheet('dock_details', 'assets/sprites/dock_details.png', { frameWidth: 16, frameHeight: 16 });
+    this.load.image('farmhouse_ext', getBuildingImagePath('farmhouse_ext'));
+    this.load.image('shop_stall', getBuildingImagePath('shop_stall'));
+    this.load.image('material_shop', getBuildingImagePath('material_shop'));
+    this.load.image('gear_smith', getBuildingImagePath('gear_smith'));
+    this.load.image('inn_tavern', getBuildingImagePath('inn_tavern'));
+    this.load.image('ranch_barn', getBuildingImagePath('ranch_barn'));
+    this.load.image('dungeon_arch', getBuildingImagePath('dungeon_arch'));
+    this.load.image('ranger_cabin', getBuildingImagePath('ranger_cabin'));
+    this.load.image('mountain_camp', getBuildingImagePath('mountain_camp'));
+    this.load.image('fisherman_dock', getBuildingImagePath('fisherman_dock'));
+    this.load.image('dock_boat', getBuildingImagePath('dock_boat'));
 
-    // Pixel tilesets + 96x96 HD prototype player sheets (world-scaled to 32x32)
-    this.load.spritesheet('tileset', 'assets/sprites/tileset.png', { frameWidth: 16, frameHeight: 16 });
+    // 2.5D HD tilesets + 96x96 HD prototype player sheets (world-scaled to 32x32)
+    const tilesetCfg = getWorldPropSheetConfig('tileset');
+    this.load.spritesheet('tileset', tilesetCfg.path, {
+      frameWidth: tilesetCfg.frameSize,
+      frameHeight: tilesetCfg.frameSize
+    });
     this.load.spritesheet('player', 'assets/sprites/player_hd.png', {
       frameWidth: PLAYER_FRAME_SIZE,
       frameHeight: PLAYER_FRAME_SIZE
@@ -87,16 +96,36 @@ export class BootScene extends Phaser.Scene {
       frameWidth: preyCfg.frameSize,
       frameHeight: preyCfg.frameSize
     });
-    this.load.spritesheet('town_props', 'assets/sprites/town_props.png', { frameWidth: 48, frameHeight: 48 });
+    const townPropsCfg = getWorldPropSheetConfig('town_props');
+    this.load.spritesheet('town_props', townPropsCfg.path, {
+      frameWidth: townPropsCfg.frameSize,
+      frameHeight: townPropsCfg.frameSize
+    });
     this.load.spritesheet('interior_props', 'assets/sprites/interior_props.png', {
       frameWidth: 32,
       frameHeight: 32
     });
     this.load.spritesheet('crops', 'assets/sprites/crops.png', { frameWidth: 16, frameHeight: 24 });
-    this.load.spritesheet('monsters', 'assets/sprites/monsters.png', { frameWidth: 32, frameHeight: 32 });
-    this.load.spritesheet('boss', 'assets/sprites/boss.png', { frameWidth: 64, frameHeight: 64 });
-    this.load.spritesheet('trees', 'assets/sprites/trees_sheet.png', { frameWidth: 48, frameHeight: 56 });
-    this.load.spritesheet('objects', 'assets/sprites/objects.png', { frameWidth: 32, frameHeight: 32 });
+    const monCfg = getMonsterSheetConfig();
+    this.load.spritesheet('monsters', monCfg.path, {
+      frameWidth: monCfg.frameSize,
+      frameHeight: monCfg.frameSize
+    });
+    const bossCfg = getBossSheetConfig();
+    this.load.spritesheet('boss', bossCfg.path, {
+      frameWidth: bossCfg.frameSize,
+      frameHeight: bossCfg.frameSize
+    });
+    const treesCfg = getWorldPropSheetConfig('trees');
+    this.load.spritesheet('trees', treesCfg.path, {
+      frameWidth: treesCfg.frameSize,
+      frameHeight: treesCfg.frameSize
+    });
+    const objectsCfg = getWorldPropSheetConfig('objects');
+    this.load.spritesheet('objects', objectsCfg.path, {
+      frameWidth: objectsCfg.frameSize,
+      frameHeight: objectsCfg.frameSize
+    });
     const iconCfg = getIconSheetConfig();
     this.load.spritesheet('icons', iconCfg.path, {
       frameWidth: iconCfg.frameSize,
@@ -155,26 +184,8 @@ export class BootScene extends Phaser.Scene {
   /** Keep legacy pixel tiles/props crisp with NEAREST while HD 256x256 sprites & text render smooth LINEAR. */
   private applyTextureFilterModes(): void {
     const pixelKeys = [
-      'tileset',
-      'farmhouse_ext',
-      'shop_stall',
-      'material_shop',
-      'gear_smith',
-      'inn_tavern',
-      'ranch_barn',
-      'dungeon_arch',
-      'ranger_cabin',
-      'mountain_camp',
-      'fisherman_dock',
-      'dock_boat',
-      'dock_details',
-      'town_props',
       'interior_props',
       'crops',
-      'monsters',
-      'boss',
-      'trees',
-      'objects',
       'fx',
       ...ALL_NPC_IDS.filter((id) => !isHdNpc(id)).map((id) => `npc_${id}`)
     ];
@@ -184,11 +195,22 @@ export class BootScene extends Phaser.Scene {
       }
     }
     const smoothKeys = [
+      'title_bg_hd',
+      'title_hero_art',
+      'title_mira_art',
+      'title_logo_hd',
       'player',
       'player_walk',
       'animals',
       'prey',
+      'monsters',
+      'boss',
       'icons',
+      'tileset',
+      'town_props',
+      'trees',
+      'objects',
+      ...HD_BUILDING_IDS,
       ...ALL_NPC_IDS.filter((id) => isHdNpc(id)).map((id) => `npc_${id}`)
     ];
     for (const key of smoothKeys) {

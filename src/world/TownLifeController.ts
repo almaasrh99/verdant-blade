@@ -5,6 +5,7 @@ import {
   getVillageAnimalRenderScale,
   getVillageAnimalShadowOffsetY
 } from '../systems/AnimalVisuals';
+import { TOWN_PROP_HD_RENDER_SCALE } from '../systems/BuildingVisuals';
 import { getNpcRenderScale, usesUniformNpcAnims } from '../systems/NpcVisuals';
 import { gainSkillExp } from '../systems/SkillSystem';
 import { NpcId, SaveState, Weather, ZoneId } from '../types/game';
@@ -317,19 +318,19 @@ export class TownLifeController {
     }
 
     // 3. Living Farm, Ranch & Wild Animals (Cat, Chickens, Cows, Sheep, & Fair-Weather Songbirds)
-    this.spawnAnimal('cat_oren', 'cat', 'Oren (Kucing) [F]', 0, 10 * TILE_SIZE, 9 * TILE_SIZE);
-    this.spawnAnimal('chicken_1', 'chicken_white', 'Ayam Putih [F]', 1, 3 * TILE_SIZE + 8, 13 * TILE_SIZE + 8);
-    this.spawnAnimal('chicken_2', 'chicken_brown', 'Ayam Coklat [F]', 2, 4 * TILE_SIZE + 8, 15 * TILE_SIZE + 8);
-    this.spawnAnimal('chicken_3', 'chicken_white', 'Ayam Ranch [F]', 1, 7 * TILE_SIZE + 8, 26 * TILE_SIZE);
-    this.spawnAnimal('cow_1', 'cow', 'Sapi Perah Bella [F]', 4, 6 * TILE_SIZE + 8, 27 * TILE_SIZE + 8);
-    this.spawnAnimal('cow_2', 'cow', 'Sapi Perah Luna [F]', 4, 10 * TILE_SIZE, 28 * TILE_SIZE + 4);
-    this.spawnAnimal('sheep_1', 'sheep', 'Domba Mochi [F]', 5, 5 * TILE_SIZE, 29 * TILE_SIZE);
-    this.spawnAnimal('sheep_2', 'sheep', 'Domba Cloud [F]', 5, 13 * TILE_SIZE, 27 * TILE_SIZE + 4);
+    this.spawnAnimal('cat_oren', 'cat', 'Oren (Kucing) [F]', 0, 11 * TILE_SIZE, 9 * TILE_SIZE);
+    this.spawnAnimal('chicken_1', 'chicken_white', 'Ayam Putih [F]', 1, 2 * TILE_SIZE + 8, 15 * TILE_SIZE + 8);
+    this.spawnAnimal('chicken_2', 'chicken_brown', 'Ayam Coklat [F]', 2, 3 * TILE_SIZE + 8, 17 * TILE_SIZE + 8);
+    this.spawnAnimal('chicken_3', 'chicken_white', 'Ayam Ranch [F]', 1, 8 * TILE_SIZE + 8, 32 * TILE_SIZE + 8);
+    this.spawnAnimal('cow_1', 'cow', 'Sapi Perah Bella [F]', 4, 7 * TILE_SIZE + 8, 35 * TILE_SIZE + 8);
+    this.spawnAnimal('cow_2', 'cow', 'Sapi Perah Luna [F]', 4, 15 * TILE_SIZE, 34 * TILE_SIZE + 4);
+    this.spawnAnimal('sheep_1', 'sheep', 'Domba Mochi [F]', 5, 10 * TILE_SIZE, 37 * TILE_SIZE);
+    this.spawnAnimal('sheep_2', 'sheep', 'Domba Cloud [F]', 5, 17 * TILE_SIZE, 36 * TILE_SIZE + 4);
     if (weather !== 'rainy') {
-      this.spawnAnimal('bird_1', 'bird', 'Burung Pipit', 3, 27 * TILE_SIZE, 8 * TILE_SIZE);
-      this.spawnAnimal('bird_2', 'bird', 'Burung Pipit', 3, 28 * TILE_SIZE, 30 * TILE_SIZE);
-      this.spawnAnimal('bird_3', 'bird', 'Burung Pipit', 3, 41 * TILE_SIZE, 26 * TILE_SIZE);
-      this.spawnAnimal('bird_4', 'bird', 'Burung Pipit', 3, 46 * TILE_SIZE, 11 * TILE_SIZE);
+      this.spawnAnimal('bird_1', 'bird', 'Burung Pipit', 3, 36 * TILE_SIZE, 10 * TILE_SIZE);
+      this.spawnAnimal('bird_2', 'bird', 'Burung Pipit', 3, 34 * TILE_SIZE, 36 * TILE_SIZE);
+      this.spawnAnimal('bird_3', 'bird', 'Burung Pipit', 3, 56 * TILE_SIZE, 33 * TILE_SIZE);
+      this.spawnAnimal('bird_4', 'bird', 'Burung Pipit', 3, 63 * TILE_SIZE, 12 * TILE_SIZE);
     }
 
     this.syncNpcRadar(zone.id, weather, minutesOfDay, introShown);
@@ -353,13 +354,14 @@ export class TownLifeController {
     for (const prop of zone.townProps ?? []) {
       const px = prop.tx * TILE_SIZE + 8;
       const py = prop.ty * TILE_SIZE + 8;
-      const offsetX = prop.kind === 'fountain' ? 8 : 0;
+      const offsetX = 0;
       const baseGroundY =
         prop.kind === 'fountain' || prop.kind === 'notice_board' || prop.kind === 'well'
           ? prop.ty * TILE_SIZE + 15
           : prop.ty * TILE_SIZE + 14;
       const sp = this.scene.add
         .sprite(px + offsetX, py, 'town_props', frameMap[prop.kind] ?? 0)
+        .setScale(TOWN_PROP_HD_RENDER_SCALE)
         .setDepth(calcYDepth(baseGroundY));
       this.propObjects.push(sp);
 

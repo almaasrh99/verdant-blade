@@ -20,6 +20,12 @@ import {
 } from '../systems/FishingSystem';
 import { ICON_HD_COLS, ICON_WORLD_BASE_SCALE } from '../systems/IconVisuals';
 import { getFishingRodTipOffset, PLAYER_RENDER_SCALE } from '../systems/PlayerActionVisuals';
+import {
+  getBuildingRenderScale,
+  OBJECT_HD_BASE_SCALE,
+  TOWN_PROP_HD_RENDER_SCALE,
+  TREE_HD_RENDER_SCALE
+} from '../systems/BuildingVisuals';
 import { gameStore } from '../systems/GameState';
 import { gainSkillExp, getDerivedStats } from '../systems/SkillSystem';
 import {
@@ -53,7 +59,6 @@ import {
   DEPTH_SIGN,
   DEPTH_SOIL,
   DEPTH_SPEECH_BUBBLE,
-  DEPTH_TERRAIN,
   getFootBox,
   isEntityOccludedByTree,
   isFootBoxBlocked,
@@ -63,6 +68,12 @@ import {
   SolidRect,
   sweepMoveWithCollision
 } from '../world/WorldPhysics';
+import {
+  buildZoneTerrainLayer,
+  ensureHdFarmSoilTextures,
+  ensureHdHarborDetailTextures,
+  RenderedZoneTerrain
+} from '../world/TerrainRenderer';
 import { InteractableDef, ResourceNodeDef, TILE_SIZE, ZONES, ZoneDef } from '../world/ZoneDefinitions';
 
 interface ActiveResourceNode {
@@ -107,6 +118,7 @@ export class WorldScene extends Phaser.Scene {
   private decorSprites: Phaser.GameObjects.GameObject[] = [];
   private envShadows: EnvShadowRef[] = [];
   private rainDrops: Phaser.GameObjects.Rectangle[] = [];
+  private renderedTerrain: RenderedZoneTerrain | null = null;
   private activeStaticSolids: SolidRect[] = [];
   private canopyStructures: CanopyStructure[] = [];
   private tileCursor!: Phaser.GameObjects.Rectangle;
@@ -279,6 +291,8 @@ export class WorldScene extends Phaser.Scene {
     );
 
     // Clear previous objects
+    this.renderedTerrain?.destroy();
+    this.renderedTerrain = null;
     for (const t of this.tileLayer) t.destroy();
     for (const s of this.farmTileSprites.values()) s.destroy();
     for (const s of this.cropSprites.values()) s.destroy();
@@ -312,19 +326,8 @@ export class WorldScene extends Phaser.Scene {
     this.ambient.clear();
     this.townLife.clear();
 
-    // Render base tilemap
-    for (let y = 0; y < this.zoneDef.rows; y++) {
-      for (let x = 0; x < this.zoneDef.cols; x++) {
-        const tileId = this.zoneDef.tiles[y][x];
-        const img = this.add
-          .image(x * TILE_SIZE + 8, y * TILE_SIZE + 8, 'tileset', tileId)
-          .setDepth(DEPTH_TERRAIN);
-        this.tileLayer.push(img);
-        if (tileId === 7 || tileId === 20 || tileId === 21) {
-          this.ambient.registerWaterTile(img);
-        }
-      }
-    }
+    // Render seamless 2x HD terrain composite with organic biome blending & 2.5D shorelines
+    this.renderedTerrain = buildZoneTerrainLayer(this, this.zoneDef);
 
     // Outdoor zone extras & decor
     if (zoneId === 'farm') {
@@ -345,7 +348,7 @@ export class WorldScene extends Phaser.Scene {
       if (inter.kind === 'chest' && gameStore.state.openedChests.includes(inter.id)) {
         const openChest = this.add
           .sprite(inter.tx * TILE_SIZE + 8, inter.ty * TILE_SIZE + 8, 'objects', 5)
-          .setScale(0.7)
+          .setScale(OBJECT_HD_BASE_SCALE * 0.7)
           .setDepth(groundDepth);
         this.decorSprites.push(openChest);
         continue;
@@ -377,7 +380,7 @@ export class WorldScene extends Phaser.Scene {
       };
       const sp = this.add
         .sprite(inter.tx * TILE_SIZE + 8, inter.ty * TILE_SIZE + 8, 'objects', frameMap[inter.kind])
-        .setScale(0.85)
+        .setScale(OBJECT_HD_BASE_SCALE * 0.85)
         .setDepth(groundDepth);
       this.interactSprites.push({ def: inter, sprite: sp });
       const shImg = this.add
@@ -415,7 +418,7 @@ export class WorldScene extends Phaser.Scene {
         const sp = this.add
           .sprite(node.tx * TILE_SIZE + 8, treeBaseY, 'trees', frame)
           .setOrigin(0.5, 0.85)
-          .setScale(1)
+          .setScale(TREE_HD_RENDER_SCALE)
           .setDepth(calcYDepth(treeBaseY));
         this.ambient.addSwayingTree(sp, idx, treeShadow);
         this.resourceNodes.push({ def: node, sprite: sp, shadow: treeShadow, hp: 3 });
@@ -430,7 +433,7 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(DEPTH_SHADOW);
         const sp = this.add
           .sprite(rx, ry, 'objects', frame)
-          .setScale(0.85)
+          .setScale(OBJECT_HD_BASE_SCALE * 0.85)
           .setDepth(calcYDepth(node.ty * TILE_SIZE + 14));
         this.resourceNodes.push({ def: node, sprite: sp, shadow: rockSh, hp: 3 });
       }
@@ -459,8 +462,18 @@ export class WorldScene extends Phaser.Scene {
       .setVisible(false);
 
     // Spawn player at integer 1:1 scale for crispest pixels & Y-sorted foot anchor
-    const stx = spawnTx ?? this.zoneDef.defaultSpawn.tx;
-    const sty = spawnTy ?? this.zoneDef.defaultSpawn.ty;
+    let stx = spawnTx ?? this.zoneDef.defaultSpawn.tx;
+    let sty = spawnTy ?? this.zoneDef.defaultSpawn.ty;
+    const isOutOrSolid =
+      stx < 1 ||
+      sty < 1 ||
+      stx >= this.zoneDef.cols - 1 ||
+      sty >= this.zoneDef.rows - 1 ||
+      this.zoneDef.solidTiles.has(this.zoneDef.tiles[sty][stx]);
+    if (isOutOrSolid) {
+      stx = this.zoneDef.defaultSpawn.tx;
+      sty = this.zoneDef.defaultSpawn.ty;
+    }
     const px = stx * TILE_SIZE + 8;
     const py = sty * TILE_SIZE + 8;
     gameStore.state.playerPos = { x: px, y: py };
@@ -536,46 +549,69 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private renderFarmDecor(): void {
-    // Native-resolution 16-bit Farmhouse, Mira Seed Stall, Bram Material Shop, Garrick Armory, Verdant Inn, Ranch Barn, & Dungeon Arch
-    const houseFacade = this.add.image(7 * TILE_SIZE, 4 * TILE_SIZE + 14, 'farmhouse_ext').setDepth(calcYDepth(111));
-    const marketStall = this.add.image(21 * TILE_SIZE + 8, 4 * TILE_SIZE + 10, 'shop_stall').setDepth(calcYDepth(95));
-    const matShop = this.add.image(28 * TILE_SIZE, 4 * TILE_SIZE + 4, 'material_shop').setDepth(calcYDepth(95));
-    const gearSmith = this.add.image(36 * TILE_SIZE + 8, 4 * TILE_SIZE + 1, 'gear_smith').setDepth(calcYDepth(96));
-    const innTavern = this.add.image(36 * TILE_SIZE, 13 * TILE_SIZE - 3, 'inn_tavern').setDepth(calcYDepth(240));
-    const ranchBarn = this.add.image(6 * TILE_SIZE, 22 * TILE_SIZE + 12, 'ranch_barn').setDepth(calcYDepth(400));
+    // 2.5D HD Buildings across the redesigned 76x48 6-district Verdant Valley Town
+    const houseFacade = this.add
+      .image(8 * TILE_SIZE, 4.5 * TILE_SIZE, 'farmhouse_ext')
+      .setScale(getBuildingRenderScale('farmhouse_ext'))
+      .setDepth(calcYDepth(112));
+    const marketStall = this.add
+      .image(26 * TILE_SIZE, 5 * TILE_SIZE + 4, 'shop_stall')
+      .setScale(getBuildingRenderScale('shop_stall'))
+      .setDepth(calcYDepth(112));
+    const matShop = this.add
+      .image(38 * TILE_SIZE, 4.5 * TILE_SIZE + 2, 'material_shop')
+      .setScale(getBuildingRenderScale('material_shop'))
+      .setDepth(calcYDepth(112));
+    const gearSmith = this.add
+      .image(51 * TILE_SIZE, 4.5 * TILE_SIZE, 'gear_smith')
+      .setScale(getBuildingRenderScale('gear_smith'))
+      .setDepth(calcYDepth(112));
+    const innTavern = this.add
+      .image(50 * TILE_SIZE, 18.5 * TILE_SIZE - 2, 'inn_tavern')
+      .setScale(getBuildingRenderScale('inn_tavern'))
+      .setDepth(calcYDepth(336));
+    const ranchBarn = this.add
+      .image(7 * TILE_SIZE, 28 * TILE_SIZE + 6, 'ranch_barn')
+      .setScale(getBuildingRenderScale('ranch_barn'))
+      .setDepth(calcYDepth(496));
     const boathouse = this.add
-      .image(43.5 * TILE_SIZE + 8, 22 * TILE_SIZE + 8, 'fisherman_dock')
-      .setDepth(calcYDepth(24 * TILE_SIZE + 4));
-    const arch = this.add.image(52 * TILE_SIZE + 8, 8 * TILE_SIZE + 4, 'dungeon_arch').setDepth(calcYDepth(160));
+      .image(61 * TILE_SIZE, 29 * TILE_SIZE + 4, 'fisherman_dock')
+      .setScale(getBuildingRenderScale('fisherman_dock'))
+      .setDepth(calcYDepth(496));
+    const arch = this.add
+      .image(71 * TILE_SIZE + 8, 9 * TILE_SIZE + 10, 'dungeon_arch')
+      .setScale(getBuildingRenderScale('dungeon_arch'))
+      .setDepth(calcYDepth(180));
     this.decorSprites.push(houseFacade, marketStall, matShop, gearSmith, innTavern, ranchBarn, boathouse, arch);
     const bShadows: Array<[number, number, number, number]> = [
-      [7 * TILE_SIZE, 7 * TILE_SIZE - 1, 3.2, 1.3], // Farmhouse
-      [21 * TILE_SIZE + 8, 6 * TILE_SIZE - 1, 2.2, 1.0], // Mira shop
-      [28 * TILE_SIZE, 6 * TILE_SIZE - 1, 2.5, 1.05], // Bram shop
-      [36 * TILE_SIZE + 8, 6 * TILE_SIZE, 2.6, 1.1], // Garrick armory
-      [36 * TILE_SIZE, 15 * TILE_SIZE - 1, 3.1, 1.25], // Verdant Inn
-      [6 * TILE_SIZE, 25 * TILE_SIZE - 1, 3.0, 1.25], // Ranch Barn
-      [43.5 * TILE_SIZE + 8, 24 * TILE_SIZE + 4, 3.1, 1.15], // Finn Boathouse
-      [52 * TILE_SIZE + 8, 10 * TILE_SIZE, 2.1, 1.05] // Dungeon Arch
+      [8 * TILE_SIZE, 7 * TILE_SIZE - 1, 3.2, 1.3], // Farmhouse
+      [26 * TILE_SIZE, 7 * TILE_SIZE - 2, 2.7, 1.05], // Mira shop
+      [38 * TILE_SIZE, 7 * TILE_SIZE - 1, 3.2, 1.15], // Bram shop
+      [51 * TILE_SIZE, 7 * TILE_SIZE - 1, 3.0, 1.15], // Garrick armory
+      [50 * TILE_SIZE, 21 * TILE_SIZE - 1, 3.6, 1.3], // Verdant Inn
+      [7 * TILE_SIZE, 31 * TILE_SIZE - 1, 3.1, 1.25], // Ranch Barn
+      [61 * TILE_SIZE, 31 * TILE_SIZE - 1, 3.2, 1.15], // Finn Boathouse
+      [71 * TILE_SIZE + 8, 11 * TILE_SIZE + 4, 2.5, 1.1] // Dungeon Arch
     ];
     for (const [bx, by, sx, sy] of bShadows) {
       const bs = this.add.image(bx, by, 'shadow_oval').setScale(sx, sy).setAlpha(0.28).setDepth(DEPTH_SHADOW);
       this.envShadows.push({ img: bs, baseX: bx, baseY: by, scaleX: sx, scaleY: sy });
     }
     this.canopyStructures.push(
-      { img: houseFacade, groundY: 111, roofBox: { x0: 56, y0: 26, x1: 168, y1: 80 }, minAlpha: 0.72 },
-      { img: marketStall, groundY: 95, roofBox: { x0: 304, y0: 42, x1: 384, y1: 68 }, minAlpha: 0.72 },
-      { img: matShop, groundY: 95, roofBox: { x0: 400, y0: 30, x1: 496, y1: 66 }, minAlpha: 0.72 },
-      { img: gearSmith, groundY: 96, roofBox: { x0: 532, y0: 25, x1: 636, y1: 66 }, minAlpha: 0.72 },
-      { img: innTavern, groundY: 240, roofBox: { x0: 520, y0: 161, x1: 632, y1: 204 }, minAlpha: 0.72 },
-      { img: ranchBarn, groundY: 400, roofBox: { x0: 40, y0: 320, x1: 152, y1: 368 }, minAlpha: 0.72 },
-      { img: boathouse, groundY: 388, roofBox: { x0: 656, y0: 324, x1: 752, y1: 368 }, minAlpha: 0.72 }
+      { img: houseFacade, groundY: 112, roofBox: { x0: 72, y0: 18, x1: 184, y1: 76 }, minAlpha: 0.72 },
+      { img: marketStall, groundY: 112, roofBox: { x0: 364, y0: 48, x1: 468, y1: 86 }, minAlpha: 0.72 },
+      { img: matShop, groundY: 112, roofBox: { x0: 548, y0: 28, x1: 668, y1: 78 }, minAlpha: 0.72 },
+      { img: gearSmith, groundY: 112, roofBox: { x0: 760, y0: 24, x1: 872, y1: 76 }, minAlpha: 0.72 },
+      { img: innTavern, groundY: 336, roofBox: { x0: 732, y0: 248, x1: 868, y1: 298 }, minAlpha: 0.72 },
+      { img: ranchBarn, groundY: 496, roofBox: { x0: 58, y0: 400, x1: 166, y1: 458 }, minAlpha: 0.72 },
+      { img: boathouse, groundY: 496, roofBox: { x0: 916, y0: 430, x1: 1036, y1: 472 }, minAlpha: 0.72 }
     );
 
     // Scenic Moored Wooden Rowboat & Pier Harbor Details on Danau Selatan
-    const boatY = 26.8 * TILE_SIZE;
+    const boatY = 35.8 * TILE_SIZE;
     const dockBoat = this.add
-      .image(45.5 * TILE_SIZE + 8, boatY, 'dock_boat')
+      .image(65 * TILE_SIZE, boatY, 'dock_boat')
+      .setScale(getBuildingRenderScale('dock_boat'))
       .setDepth(calcYDepth(boatY + 6));
     this.decorSprites.push(dockBoat);
     this.tweens.add({
@@ -588,29 +624,32 @@ export class WorldScene extends Phaser.Scene {
       ease: 'Sine.easeInOut'
     });
 
-    const pierDetails: Array<[number, number, number, boolean]> = [
-      [41 * TILE_SIZE + 3, 28 * TILE_SIZE + 1, 1, false], // West Pier Lantern
-      [44 * TILE_SIZE + 8, 27 * TILE_SIZE + 1, 1, false], // North T-Deck Lantern
-      [44 * TILE_SIZE + 8, 30 * TILE_SIZE + 13, 1, false], // South T-Deck Lantern
-      [44 * TILE_SIZE + 14, 27 * TILE_SIZE + 12, 0, false], // Mooring Bollard beside boat
-      [41 * TILE_SIZE + 3, 29 * TILE_SIZE + 14, 0, false], // South pier bollard
-      [41 * TILE_SIZE + 13, 28 * TILE_SIZE + 2, 2, false], // Fish barrel & spare rods
-      [42 * TILE_SIZE + 10, 26 * TILE_SIZE + 10, 4, true], // Pink Lotus Lilypad NW
-      [47 * TILE_SIZE + 4, 26 * TILE_SIZE + 10, 6, false], // Reeds NE shore
-      [48 * TILE_SIZE + 6, 28 * TILE_SIZE + 4, 5, true], // Twin lilypads East
-      [42 * TILE_SIZE + 6, 31 * TILE_SIZE + 6, 4, true], // Pink Lotus South
-      [46 * TILE_SIZE + 10, 31 * TILE_SIZE + 8, 7, false] // Reeds SE shore
+    ensureHdHarborDetailTextures(this);
+    const hdPierProps: Array<{ x: number; y: number; key: string; frame?: number; scale: number; bob?: boolean; flat?: boolean }> = [
+      { x: 56 * TILE_SIZE + 6, y: 37 * TILE_SIZE + 2, key: 'town_props', frame: 2, scale: TOWN_PROP_HD_RENDER_SCALE * 0.7 },
+      { x: 61 * TILE_SIZE + 14, y: 35 * TILE_SIZE + 2, key: 'town_props', frame: 2, scale: TOWN_PROP_HD_RENDER_SCALE * 0.7 },
+      { x: 61 * TILE_SIZE + 14, y: 41 * TILE_SIZE + 8, key: 'town_props', frame: 2, scale: TOWN_PROP_HD_RENDER_SCALE * 0.7 },
+      { x: 62 * TILE_SIZE + 12, y: 36 * TILE_SIZE + 10, key: 'hd_pier_bollard', scale: 0.32 },
+      { x: 56 * TILE_SIZE + 6, y: 39 * TILE_SIZE + 12, key: 'hd_pier_bollard', scale: 0.32 },
+      { x: 58 * TILE_SIZE + 2, y: 37 * TILE_SIZE + 4, key: 'town_props', frame: 9, scale: TOWN_PROP_HD_RENDER_SCALE * 0.56 },
+      { x: 58 * TILE_SIZE + 12, y: 35 * TILE_SIZE + 8, key: 'hd_lotus_pad', scale: 0.36, bob: true, flat: true },
+      { x: 69 * TILE_SIZE + 4, y: 35 * TILE_SIZE + 8, key: 'hd_lake_reeds', scale: 0.42 },
+      { x: 70 * TILE_SIZE + 2, y: 38 * TILE_SIZE + 6, key: 'hd_twin_pads', scale: 0.38, bob: true, flat: true },
+      { x: 58 * TILE_SIZE + 8, y: 41 * TILE_SIZE + 10, key: 'hd_lotus_pad', scale: 0.34, bob: true, flat: true },
+      { x: 68 * TILE_SIZE + 8, y: 41 * TILE_SIZE + 12, key: 'hd_lake_reeds', scale: 0.42 }
     ];
-    for (const [px, py, frame, gentleBob] of pierDetails) {
-      const d = this.add
-        .sprite(px, py, 'dock_details', frame)
-        .setDepth(frame >= 4 && frame <= 5 ? DEPTH_SOIL + 0.6 : calcYDepth(py + 6));
+    for (const p of hdPierProps) {
+      const d =
+        p.frame !== undefined
+          ? this.add.sprite(p.x, p.y, p.key, p.frame)
+          : this.add.image(p.x, p.y, p.key);
+      d.setScale(p.scale).setDepth(p.flat ? DEPTH_SOIL + 0.6 : calcYDepth(p.y + 6));
       this.decorSprites.push(d);
-      if (gentleBob) {
+      if (p.bob) {
         this.tweens.add({
           targets: d,
-          y: py + 1.1,
-          duration: 1650 + (px % 400),
+          y: p.y + 1.2,
+          duration: 1650 + (p.x % 400),
           yoyo: true,
           repeat: -1,
           ease: 'Sine.easeInOut'
@@ -619,27 +658,30 @@ export class WorldScene extends Phaser.Scene {
     }
 
     const signs: [number, number, string][] = [
-      [7, 4.1, 'Rumah & Bengkel'],
-      [11, 6.2, 'Shipping Bin'],
-      [21, 3.0, 'Toko Benih Mira'],
-      [27.5, 2.3, 'Toko Bahan Bram'],
-      [36, 2.1, 'Verdant Armory (Garrick)'],
-      [35.5, 10.6, 'Verdant Inn (Sera)'],
-      [5.5, 19.8, 'Verdant Ranch (Hana)'],
-      [28, 9.6, 'Alun-Alun Kota'],
-      [25, 23.6, 'Taman Api Unggun'],
-      [43.5, 19.7, 'Dermaga Nelayan Finn'],
-      [52, 6.4, 'Reruntuhan Verdant'],
-      [49.5, 19.6, 'Hutan & Pegunungan →']
+      [8, 1.3, 'Rumah & Bengkel'],
+      [13, 5.9, 'Shipping Bin'],
+      [26, 2.3, 'Toko Benih Mira'],
+      [38, 1.4, 'Toko Bahan Bram'],
+      [51, 1.3, 'Verdant Armory (Garrick)'],
+      [50, 15.1, 'Verdant Inn (Sera)'],
+      [7, 24.4, 'Verdant Ranch (Hana)'],
+      [38, 13.0, 'Alun-Alun Kota'],
+      [31, 30.2, 'Taman Api Unggun'],
+      [61, 26.2, 'Dermaga Nelayan Finn'],
+      [71, 6.8, 'Reruntuhan Verdant'],
+      [68, 22.4, 'Hutan & Pegunungan →']
     ];
     this.renderZoneSignposts(signs);
   }
 
   private renderWildForestDecor(): void {
-    const cabin = this.add.image(12 * TILE_SIZE, 9 * TILE_SIZE + 4, 'ranger_cabin').setDepth(calcYDepth(172));
+    const cabin = this.add
+      .image(12 * TILE_SIZE, 9 * TILE_SIZE + 4, 'ranger_cabin')
+      .setScale(getBuildingRenderScale('ranger_cabin'))
+      .setDepth(calcYDepth(172));
     const cavernArch = this.add
-      .sprite(39 * TILE_SIZE + 8, 14 * TILE_SIZE + 12, 'objects', 15)
-      .setScale(1.85)
+      .image(39 * TILE_SIZE + 8, 14 * TILE_SIZE + 12, 'dungeon_arch')
+      .setScale(getBuildingRenderScale('dungeon_arch') * 0.68)
       .setDepth(calcYDepth(15 * TILE_SIZE + 8));
     this.decorSprites.push(cabin, cavernArch);
     const cabinSh = this.add
@@ -664,7 +706,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private renderHighlandPeaksDecor(): void {
-    const camp = this.add.image(12 * TILE_SIZE, 12 * TILE_SIZE + 4, 'mountain_camp').setDepth(calcYDepth(220));
+    const camp = this.add
+      .image(12 * TILE_SIZE, 12 * TILE_SIZE + 4, 'mountain_camp')
+      .setScale(getBuildingRenderScale('mountain_camp'))
+      .setDepth(calcYDepth(220));
     this.decorSprites.push(camp);
     const campSh = this.add
       .image(12 * TILE_SIZE, 14 * TILE_SIZE - 1, 'shadow_oval')
@@ -725,6 +770,7 @@ export class WorldScene extends Phaser.Scene {
 
   private refreshFarmVisuals(): void {
     if (this.zoneDef?.id !== 'farm' || !this.zoneDef.farmOrigin) return;
+    ensureHdFarmSoilTextures(this);
     const ox = this.zoneDef.farmOrigin.tx;
     const oy = this.zoneDef.farmOrigin.ty;
 
@@ -733,15 +779,25 @@ export class WorldScene extends Phaser.Scene {
       const wx = (ox + tile.x) * TILE_SIZE + 8;
       const wy = (oy + tile.y) * TILE_SIZE + 8;
 
-      const tileFrame = !tile.tilled ? 4 : tile.watered ? 6 : 5;
       let soilImg = this.farmTileSprites.get(key);
-      if (!soilImg) {
-        soilImg = this.add.image(wx, wy, 'tileset', tileFrame).setDepth(DEPTH_SOIL);
-        this.farmTileSprites.set(key, soilImg);
+      if (!tile.tilled) {
+        if (soilImg) {
+          soilImg.destroy();
+          this.farmTileSprites.delete(key);
+        }
       } else {
-        soilImg.setFrame(tileFrame);
+        const texKey = tile.watered ? 'hd_soil_watered' : 'hd_soil_tilled';
+        if (!soilImg) {
+          soilImg = this.add
+            .image(wx, wy, texKey)
+            .setScale(TILE_SIZE / 64)
+            .setDepth(DEPTH_SOIL);
+          this.farmTileSprites.set(key, soilImg);
+        } else {
+          soilImg.setTexture(texKey);
+        }
+        soilImg.setTint(tile.fertilized ? 0xfff5b8 : 0xffffff);
       }
-      soilImg.setTint(tile.fertilized ? 0xfff5b8 : 0xffffff);
 
       let cropSp = this.cropSprites.get(key);
       if (tile.cropId) {
@@ -768,7 +824,10 @@ export class WorldScene extends Phaser.Scene {
     this.dropSprites = [];
     for (const drop of gameStore.state.worldDrops) {
       if (drop.zone !== this.zoneDef.id) continue;
-      const sp = this.add.sprite(drop.x, drop.y, 'objects', 13).setScale(0.55).setDepth(calcYDepth(drop.y + 5));
+      const sp = this.add
+        .sprite(drop.x, drop.y, 'objects', 13)
+        .setScale(OBJECT_HD_BASE_SCALE * 0.55)
+        .setDepth(calcYDepth(drop.y + 5));
       this.dropSprites.push({ id: drop.id, sprite: sp });
     }
   }
@@ -796,6 +855,11 @@ export class WorldScene extends Phaser.Scene {
     if (timeEvents.exhaustionFainted) {
       this.handleFaint('Kelelahan melewati pukul 02:00 malam!');
       return;
+    }
+
+    // Smooth water shimmer breathing across composite water surfaces
+    if (this.renderedTerrain?.waterShimmerImage) {
+      this.renderedTerrain.waterShimmerImage.setAlpha(0.26 + 0.24 * Math.sin(_time * 0.0022));
     }
 
     // Update 24-hour sky lighting, dusk/night mood & rain wind slant

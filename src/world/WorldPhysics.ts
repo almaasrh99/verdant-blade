@@ -59,20 +59,22 @@ export const MONSTER_FOOT_BOX: FootBoxSpec = {
   bottomOffset: 12
 };
 
-/** Single source of truth for decorative bushes across expanded Farm, Ranch, Town Park & East Forest. */
+/** Single source of truth for decorative bushes across the redesigned 76x48 Verdant Town. */
 export const FARM_BUSH_SPOTS: readonly [number, number][] = [
-  [3.3, 7.2],
-  [10.2, 5.6],
-  [17.0, 5.2],
-  [17.0, 15.2],
-  [19.2, 23.0],
-  [21.5, 29.0],
-  [34.5, 23.2],
-  [39.8, 22.8],
-  [41.5, 13.0],
-  [44.5, 7.6],
-  [49.5, 7.4],
-  [13.5, 33.4]
+  [3.5, 7.2],
+  [12.0, 5.2],
+  [20.2, 6.2],
+  [20.2, 18.5],
+  [22.5, 28.0],
+  [34.5, 27.5],
+  [42.5, 27.5],
+  [51.5, 28.5],
+  [58.5, 14.0],
+  [63.5, 7.6],
+  [68.5, 7.6],
+  [64.5, 22.0],
+  [18.5, 45.2],
+  [44.0, 45.2]
 ];
 
 const SOLID_INTERACTABLE_KINDS = new Set<InteractableDef['kind']>([

@@ -13,6 +13,17 @@ import {
   getVillageAnimalShadowOffsetY,
   getVillageAnimalSheetConfig
 } from '../src/systems/AnimalVisuals';
+import {
+  getBuildingImagePath,
+  getBuildingRenderScale,
+  getWorldPropSheetConfig,
+  HD_BUILDING_IDS,
+  isHdBuilding,
+  OBJECT_HD_BASE_SCALE,
+  TILESET_HD_RENDER_SCALE,
+  TOWN_PROP_HD_RENDER_SCALE,
+  TREE_HD_RENDER_SCALE
+} from '../src/systems/BuildingVisuals';
 import { GameStore } from '../src/systems/GameState';
 import {
   ALL_NPC_IDS,
@@ -102,8 +113,8 @@ describe('Expanded Town, Specialist Shops, Inn & 8 NPCs', () => {
     const hanaSpecial = triggerNpcSpecial(store.state, 'hana', (id, q, lv) => store.addItem(id, q, lv));
     expect(hanaSpecial.openShopId).toBe('ranch_shop');
 
-    expect(ZONES.farm.cols).toBe(56);
-    expect(ZONES.farm.rows).toBe(36);
+    expect(ZONES.farm.cols).toBe(76);
+    expect(ZONES.farm.rows).toBe(48);
     expect(ZONES.farm.interactables.filter((i) => i.kind === 'shop').length).toBe(5); // mira, bram, garrick, hana, finn dock
     expect(ZONES.farm.portals.some((p) => p.targetZone === 'inn')).toBe(true);
     expect(ZONES.inn.interactables.some((i) => i.kind === 'shop' && i.shopId === 'inn_shop')).toBe(true);
@@ -244,5 +255,70 @@ describe('Expanded Town, Specialist Shops, Inn & 8 NPCs', () => {
     for (const kind of ALL_VILLAGE_ANIMAL_KINDS) {
       expect(getVillageAnimalShadowOffsetY(kind)).toBeGreaterThan(0);
     }
+  });
+
+  it('routes all 11 upgraded 2.5D HD buildings and structures to *_hd.png with proportional world scales', () => {
+    expect(HD_BUILDING_IDS).toHaveLength(11);
+    for (const id of HD_BUILDING_IDS) {
+      expect(isHdBuilding(id)).toBe(true);
+      expect(getBuildingImagePath(id)).toBe(`assets/sprites/${id}_hd.png`);
+      const scale = getBuildingRenderScale(id);
+      expect(scale).toBeGreaterThan(0.05);
+      expect(scale).toBeLessThan(0.3);
+    }
+  });
+
+  it('routes town_props, trees, and objects to 256x256 smooth HD spritesheets with exact legacy world scales', () => {
+    expect(getWorldPropSheetConfig('town_props')).toEqual({
+      path: 'assets/sprites/town_props_hd.png',
+      frameSize: 256
+    });
+    expect(getWorldPropSheetConfig('trees')).toEqual({
+      path: 'assets/sprites/trees_sheet_hd.png',
+      frameSize: 256
+    });
+    expect(getWorldPropSheetConfig('objects')).toEqual({
+      path: 'assets/sprites/objects_hd.png',
+      frameSize: 256
+    });
+    expect(getWorldPropSheetConfig('tileset')).toEqual({
+      path: 'assets/sprites/tileset_hd.png?v=3',
+      frameSize: 256
+    });
+    expect(TOWN_PROP_HD_RENDER_SCALE).toBeCloseTo(48 / 256, 5);
+    expect(TREE_HD_RENDER_SCALE).toBeCloseTo(56 / 256, 5);
+    expect(OBJECT_HD_BASE_SCALE).toBeCloseTo(32 / 256, 5);
+    expect(TILESET_HD_RENDER_SCALE).toBeCloseTo(16 / 256, 5);
+  });
+
+  it('keeps the redesigned 76x48 Verdant Town portals, interactables, and district spawns walkable and unobstructed', () => {
+    const farm = ZONES.farm;
+    expect(farm.cols).toBe(76);
+    expect(farm.rows).toBe(48);
+    expect(farm.solidTiles.has(farm.tiles[farm.defaultSpawn.ty][farm.defaultSpawn.tx])).toBe(false);
+
+    // Every portal tile in farm must sit on a non-solid tile so the player can step into it
+    for (const p of farm.portals) {
+      expect(p.tx).toBeGreaterThanOrEqual(1);
+      expect(p.tx).toBeLessThan(farm.cols - 1);
+      expect(p.ty).toBeGreaterThanOrEqual(1);
+      expect(p.ty).toBeLessThan(farm.rows - 1);
+      expect(farm.solidTiles.has(farm.tiles[p.ty][p.tx])).toBe(false);
+    }
+
+    // Every return portal targeting farm must land on an open, non-solid tile
+    for (const zone of Object.values(ZONES)) {
+      for (const p of zone.portals) {
+        if (p.targetZone !== 'farm') continue;
+        expect(farm.solidTiles.has(farm.tiles[p.spawnTy][p.spawnTx])).toBe(false);
+      }
+    }
+
+    // All three North Market shops have generous architectural spacing (>= 11 tiles center-to-center)
+    const mira = farm.interactables.find((i) => i.id === 'mira_shop')!;
+    const bram = farm.interactables.find((i) => i.id === 'bram_shop')!;
+    const garrick = farm.interactables.find((i) => i.id === 'garrick_shop')!;
+    expect(bram.tx - mira.tx).toBeGreaterThanOrEqual(11);
+    expect(garrick.tx - bram.tx).toBeGreaterThanOrEqual(11);
   });
 });

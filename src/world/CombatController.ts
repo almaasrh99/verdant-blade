@@ -2,8 +2,31 @@ import Phaser from 'phaser';
 import { soundManager } from '../audio/SoundManager';
 import { ITEMS } from '../data/items';
 import { MONSTERS } from '../data/monsters';
+import { OBJECT_HD_BASE_SCALE, TILESET_HD_RENDER_SCALE } from '../systems/BuildingVisuals';
 import { calculatePlayerHitDamage } from '../systems/CombatMath';
 import { gameStore } from '../systems/GameState';
+import {
+  BOSS_COL_HURT_FLASH,
+  BOSS_COL_IDLE,
+  BOSS_COL_MELEE_STRIKE,
+  BOSS_COL_PHASE2_ROAR,
+  BOSS_COL_RANGED_CAST,
+  BOSS_COL_TELEGRAPH,
+  BOSS_COL_WALK_A,
+  BOSS_HD_COLS,
+  getBossHpBarOffsetY,
+  getBossRenderScale,
+  getBossShadowOffsetY,
+  getMonsterHpBarOffsetY,
+  getMonsterRenderScale,
+  getMonsterShadowOffsetY,
+  MONSTER_COL_ATTACK,
+  MONSTER_COL_HURT,
+  MONSTER_COL_IDLE,
+  MONSTER_COL_MOVE_A,
+  MONSTER_COL_TELEGRAPH,
+  MONSTER_HD_COLS
+} from '../systems/MonsterVisuals';
 import { gainSkillExp, getDerivedStats, grantCharacterExp } from '../systems/SkillSystem';
 import { ElementType, MonsterData, SkillId, StatusEffect } from '../types/game';
 import { AtmosphereSnapshot } from './AtmosphereMath';
@@ -35,6 +58,9 @@ export interface ActiveMonster {
   state: 'idle' | 'chase' | 'telegraph' | 'cooldown';
   stateTimerMs: number;
   attackCooldownMs: number;
+  attackAnimMs: number;
+  attackAnimCol: number;
+  phase2RoarMs: number;
   hurtFlashMs: number;
   phase: 1 | 2;
   summonedPhase2Minions: boolean;
@@ -109,7 +135,10 @@ export class CombatController {
       for (const gateDef of zone.monsterGates) {
         const gx = gateDef.tx * TILE_SIZE + TILE_SIZE / 2;
         const gy = gateDef.ty * TILE_SIZE + TILE_SIZE / 2;
-        const sprite = this.scene.add.sprite(gx, gy, 'objects', 3).setScale(0.85).setDepth(calcYDepth(gy + 12));
+        const sprite = this.scene.add
+          .sprite(gx, gy, 'objects', 3)
+          .setScale(OBJECT_HD_BASE_SCALE * 0.85)
+          .setDepth(calcYDepth(gy + 12));
         const shadow = this.scene.add
           .image(gx, gy + 12, 'shadow_oval')
           .setScale(0.82, 0.55)
@@ -144,6 +173,7 @@ export class CombatController {
       if (p.requiresRoomClear) {
         const img = this.scene.add
           .image(p.tx * TILE_SIZE + 8, p.ty * TILE_SIZE + 8, 'tileset', 19)
+          .setScale(TILESET_HD_RENDER_SCALE)
           .setDepth(4);
         this.barrierSprites.push(img);
       }
@@ -187,19 +217,21 @@ export class CombatController {
 
   private createMonster(data: MonsterData, x: number, y: number, gateId?: string): ActiveMonster {
     const tex = data.isBoss ? 'boss' : 'monsters';
-    const frame = data.spriteRow * 4;
-    const shScale = data.isBoss ? 1.45 : 0.58;
+    const cols = data.isBoss ? BOSS_HD_COLS : MONSTER_HD_COLS;
+    const frame = data.spriteRow * cols;
+    const shOffsetY = data.isBoss ? getBossShadowOffsetY(data.monsterId) : getMonsterShadowOffsetY(data.monsterId);
+    const shScale = data.isBoss ? 1.55 : data.monsterId === 'moss_treant' ? 0.88 : 0.62;
     const shadow = this.scene.add
-      .image(x, y + (data.isBoss ? 24 : 11), 'shadow_oval')
-      .setScale(shScale, data.isBoss ? 0.85 : 0.55)
+      .image(x, y + shOffsetY, 'shadow_oval')
+      .setScale(shScale, data.isBoss ? 0.88 : 0.56)
       .setAlpha(0.32)
       .setDepth(DEPTH_SHADOW);
     const sprite = this.scene.add
       .sprite(x, y, tex, frame)
-      .setScale(1)
-      .setDepth(calcYDepth(y + (data.isBoss ? 24 : 12)));
+      .setScale(data.isBoss ? getBossRenderScale(data.monsterId) : getMonsterRenderScale(data.monsterId))
+      .setDepth(calcYDepth(y + shOffsetY));
     const barW = data.isBoss ? 48 : 20;
-    const yOff = data.isBoss ? 32 : 16;
+    const yOff = data.isBoss ? getBossHpBarOffsetY(data.monsterId) : getMonsterHpBarOffsetY(data.monsterId);
     const hpBarBg = this.scene.add.rectangle(x, y - yOff, barW, 4, 0x1a202c).setDepth(DEPTH_AMBIENT_FX);
     const hpBarFill = this.scene.add
       .rectangle(x - barW / 2 + 1, y - yOff, barW - 2, 2, 0xe53e3e)
@@ -227,6 +259,9 @@ export class CombatController {
       state: 'idle',
       stateTimerMs: 0,
       attackCooldownMs: 600,
+      attackAnimMs: 0,
+      attackAnimCol: MONSTER_COL_ATTACK,
+      phase2RoarMs: 0,
       hurtFlashMs: 0,
       phase: 1,
       summonedPhase2Minions: false,
@@ -268,13 +303,21 @@ export class CombatController {
     // 2. Update Monsters & Boss
     for (let i = this.monsters.length - 1; i >= 0; i--) {
       const m = this.monsters[i];
+      const rowBase = m.data.isBoss ? m.data.spriteRow * BOSS_HD_COLS : m.data.spriteRow * MONSTER_HD_COLS;
       if (m.hurtFlashMs > 0) {
         m.hurtFlashMs -= deltaMs;
         if (m.hurtFlashMs <= 0) {
-          const rowBase = m.data.spriteRow * 4;
-          const baseF = m.data.isBoss ? rowBase + (m.phase === 2 ? 2 : 0) : rowBase;
+          const baseF = m.data.isBoss
+            ? rowBase + (m.phase === 2 ? BOSS_COL_PHASE2_ROAR : BOSS_COL_IDLE)
+            : rowBase + MONSTER_COL_IDLE;
           m.sprite.setFrame(baseF);
         }
+      }
+      if (m.attackAnimMs > 0) {
+        m.attackAnimMs = Math.max(0, m.attackAnimMs - deltaMs);
+      }
+      if (m.phase2RoarMs > 0) {
+        m.phase2RoarMs = Math.max(0, m.phase2RoarMs - deltaMs);
       }
 
       // Status effect ticks (burn/poison)
@@ -293,7 +336,9 @@ export class CombatController {
       // Boss Phase 2 transition (< 50% HP)
       if (m.data.isBoss && m.phase === 1 && m.hp <= m.maxHp * 0.5) {
         m.phase = 2;
-        m.sprite.setFrame(m.data.spriteRow * 4 + 2);
+        m.phase2RoarMs = 750;
+        m.sprite.setFrame(rowBase + BOSS_COL_PHASE2_ROAR);
+        m.sprite.setTint(0xffb4a2);
         soundManager.playSfx('alert');
         worldEvents.emit('toast', {
           text: `BOSS PHASE 2: ${m.data.name} Mengamuk!`,
@@ -313,26 +358,47 @@ export class CombatController {
 
       m.attackCooldownMs = Math.max(0, m.attackCooldownMs - deltaMs);
 
-      if (m.state === 'telegraph') {
+      if (Math.abs(dx) > 2) {
+        m.sprite.setFlipX(dx > 0);
+      }
+
+      if (m.data.isBoss && m.phase2RoarMs > 0) {
+        if (m.hurtFlashMs <= 0) {
+          m.sprite.setFrame(rowBase + BOSS_COL_PHASE2_ROAR);
+        }
+      } else if (m.state === 'telegraph') {
         m.stateTimerMs -= deltaMs;
         m.telegraphRing.setFillStyle(0xf56565, 0.25);
         m.telegraphRing.setStrokeStyle(2, 0xfef08a, 0.9);
         if (!m.data.isBoss) {
-          m.sprite.setFrame(m.data.spriteRow * 4 + 2);
+          m.sprite.setFrame(rowBase + MONSTER_COL_TELEGRAPH);
         } else {
-          m.sprite.setFrame(m.data.spriteRow * 4 + 1);
+          m.sprite.setFrame(rowBase + BOSS_COL_TELEGRAPH);
         }
         if (m.stateTimerMs <= 0) {
           m.telegraphRing.setFillStyle(0xf6ad55, 0);
           m.telegraphRing.setStrokeStyle(2, 0xf56565, 0);
           this.executeMonsterAttack(m, playerX, playerY, onPlayerHit);
+          m.attackAnimMs = m.data.isBoss ? 360 : 280;
+          m.attackAnimCol = m.data.isBoss
+            ? dist <= 62
+              ? BOSS_COL_MELEE_STRIKE
+              : BOSS_COL_RANGED_CAST
+            : MONSTER_COL_ATTACK;
+          if (m.hurtFlashMs <= 0) {
+            m.sprite.setFrame(rowBase + m.attackAnimCol);
+          }
           m.state = 'cooldown';
           m.attackCooldownMs = m.data.isBoss && m.phase === 2 ? m.data.attackCooldownMs * 0.68 : m.data.attackCooldownMs;
         }
       } else {
-        if (dist <= m.data.attackRange && m.attackCooldownMs <= 0) {
+        if (dist <= m.data.attackRange && m.attackCooldownMs <= 0 && m.attackAnimMs <= 0) {
           m.state = 'telegraph';
           m.stateTimerMs = m.data.isBoss && m.phase === 2 ? m.data.telegraphMs * 0.78 : m.data.telegraphMs;
+        } else if (m.attackAnimMs > 0) {
+          if (m.hurtFlashMs <= 0) {
+            m.sprite.setFrame(rowBase + m.attackAnimCol);
+          }
         } else if (dist < 220) {
           m.state = 'chase';
           const speed = (m.data.isBoss && m.phase === 2 ? m.data.speed * 1.35 : m.data.speed) * (deltaMs / 1000);
@@ -342,25 +408,36 @@ export class CombatController {
             if (!isSolidAt(nx, m.y)) m.x = nx;
             if (!isSolidAt(m.x, ny)) m.y = ny;
           }
-          if (m.hurtFlashMs <= 0 && !m.data.isBoss) {
-            m.sprite.setFrame(m.data.spriteRow * 4 + (Math.floor(this.scene.time.now / 240) % 2));
+          if (m.hurtFlashMs <= 0) {
+            if (m.data.isBoss) {
+              const stepMs = m.phase === 2 ? 155 : 210;
+              m.sprite.setFrame(rowBase + BOSS_COL_WALK_A + (Math.floor(this.scene.time.now / stepMs) % 2));
+            } else {
+              m.sprite.setFrame(rowBase + MONSTER_COL_MOVE_A + (Math.floor(this.scene.time.now / 200) % 2));
+            }
           }
         } else {
           m.state = 'idle';
+          if (m.hurtFlashMs <= 0) {
+            m.sprite.setFrame(
+              rowBase + (m.data.isBoss && m.phase === 2 ? BOSS_COL_PHASE2_ROAR : BOSS_COL_IDLE)
+            );
+          }
         }
       }
 
       // Sync visuals, ground shadows & Y-sorted depth
-      const yOff = m.data.isBoss ? 32 : 16;
-      const barW = m.data.isBoss ? 48 : 18;
-      const shScale = m.data.isBoss ? 1.45 : 0.58;
+      const yOff = m.data.isBoss ? getBossHpBarOffsetY(m.data.monsterId) : getMonsterHpBarOffsetY(m.data.monsterId);
+      const footOff = m.data.isBoss ? getBossShadowOffsetY(m.data.monsterId) : getMonsterShadowOffsetY(m.data.monsterId);
+      const barW = m.data.isBoss ? 48 : 20;
+      const shScale = m.data.isBoss ? 1.55 : m.data.monsterId === 'moss_treant' ? 0.88 : 0.62;
       m.sprite.setPosition(m.x, m.y);
-      m.sprite.setDepth(calcYDepth(m.y + (m.data.isBoss ? 24 : 12)));
+      m.sprite.setDepth(calcYDepth(m.y + footOff));
       m.shadow.setPosition(
         m.x + (atmos?.sunShadow.offsetX ?? 0) * 0.4,
-        m.y + (m.data.isBoss ? 24 : 11) + (atmos?.sunShadow.offsetY ?? 0.5) * 0.5
+        m.y + footOff + (atmos?.sunShadow.offsetY ?? 0.5) * 0.5
       );
-      m.shadow.setScale(shScale * (atmos?.sunShadow.scaleX ?? 1), m.data.isBoss ? 0.85 : 0.55);
+      m.shadow.setScale(shScale * (atmos?.sunShadow.scaleX ?? 1), m.data.isBoss ? 0.88 : 0.56);
       m.shadow.setAlpha(atmos?.sunShadow.alpha ?? 0.32);
       m.telegraphRing.setPosition(m.x, m.y);
       m.hpBarBg.setPosition(m.x, m.y - yOff);
@@ -591,7 +668,10 @@ export class CombatController {
   ): void {
     m.hp = Math.max(0, m.hp - damage);
     m.hurtFlashMs = 140;
-    m.sprite.setFrame(m.data.spriteRow * 4 + 3);
+    const hurtFrame = m.data.isBoss
+      ? m.data.spriteRow * BOSS_HD_COLS + BOSS_COL_HURT_FLASH
+      : m.data.spriteRow * MONSTER_HD_COLS + MONSTER_COL_HURT;
+    m.sprite.setFrame(hurtFrame);
 
     if (status === 'burn') m.burnTimerMs = 4000;
     if (status === 'poison') m.poisonTimerMs = 5000;

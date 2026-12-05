@@ -92,11 +92,11 @@ describe('Tree Collisions, Canopy Passage & Dynamic Y-Sorting', () => {
 
     expect(isFootBoxBlocked(treeX, treeY, PLAYER_FOOT_BOX, farm, clearedSolids)).toBe(false);
 
-    // Fence at ty = 11 blocks animals, fountain blocks NPCs, while south boulevard bridge path stays open
+    // Fence at ty = 13 (farmOrigin.ty - 1) blocks animals, fountain blocks NPCs, while south boulevard bridge path stays open
     const fountain = farm.townProps!.find((p) => p.kind === 'fountain')!;
-    expect(isFootBoxBlocked(8 * TILE_SIZE + 8, 11 * TILE_SIZE, ANIMAL_FOOT_BOX, farm, solids)).toBe(true);
+    expect(isFootBoxBlocked(8 * TILE_SIZE + 8, 13 * TILE_SIZE, ANIMAL_FOOT_BOX, farm, solids)).toBe(true);
     expect(isFootBoxBlocked(fountain.tx * TILE_SIZE + 8, fountain.ty * TILE_SIZE, NPC_FOOT_BOX, farm, solids)).toBe(true);
-    expect(isFootBoxBlocked(28 * TILE_SIZE + 8, 32 * TILE_SIZE, PLAYER_FOOT_BOX, farm, solids)).toBe(false);
+    expect(isFootBoxBlocked(38 * TILE_SIZE + 8, 42 * TILE_SIZE, PLAYER_FOOT_BOX, farm, solids)).toBe(false);
 
     // Slight corner brush past a tree trunk edge slides smoothly instead of dead-stopping
     const trunkLeftEdgeX = sampleTree.tx * TILE_SIZE + 2;

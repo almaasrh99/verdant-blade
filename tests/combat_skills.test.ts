@@ -5,6 +5,24 @@ import {
   spendRpOrHp
 } from '../src/systems/CombatMath';
 import { GameStore } from '../src/systems/GameState';
+import {
+  ALL_BOSS_IDS,
+  ALL_REGULAR_MONSTER_IDS,
+  BOSS_HD_COLS,
+  BOSS_HD_FRAME_SIZE,
+  BOSS_HD_ROWS,
+  getBossHpBarOffsetY,
+  getBossRenderScale,
+  getBossShadowOffsetY,
+  getBossSheetConfig,
+  getMonsterHpBarOffsetY,
+  getMonsterRenderScale,
+  getMonsterShadowOffsetY,
+  getMonsterSheetConfig,
+  MONSTER_HD_COLS,
+  MONSTER_HD_FRAME_SIZE,
+  MONSTER_HD_ROWS
+} from '../src/systems/MonsterVisuals';
 import { gainSkillExp, getDerivedStats } from '../src/systems/SkillSystem';
 
 describe('Combat Math & Skill Progression', () => {
@@ -66,5 +84,40 @@ describe('Combat Math & Skill Progression', () => {
     store.equipSlot(dualSlot.slotId);
     expect(getDerivedStats(store.state).canUseShield).toBe(false);
     expect(store.state.player.equippedGear.shieldItemId).toBeNull();
+  });
+
+  it('routes all 8 regular dungeon monsters to 256x256 6-col smooth HD monsters_hd.png with proportional scales', () => {
+    const cfg = getMonsterSheetConfig();
+    expect(cfg).toEqual({
+      path: 'assets/sprites/monsters_hd.png',
+      frameSize: MONSTER_HD_FRAME_SIZE,
+      cols: MONSTER_HD_COLS,
+      rows: MONSTER_HD_ROWS,
+      isHd: true
+    });
+    expect(ALL_REGULAR_MONSTER_IDS).toHaveLength(8);
+    expect(getMonsterRenderScale('moss_treant')).toBeGreaterThan(getMonsterRenderScale('thorn_wolf'));
+    expect(getMonsterRenderScale('thorn_wolf')).toBeGreaterThan(getMonsterRenderScale('goblin_raider'));
+    expect(getMonsterRenderScale('goblin_raider')).toBeGreaterThan(getMonsterRenderScale('emerald_slime'));
+    for (const id of ALL_REGULAR_MONSTER_IDS) {
+      expect(getMonsterShadowOffsetY(id)).toBeGreaterThan(0);
+      expect(getMonsterHpBarOffsetY(id)).toBeGreaterThan(10);
+    }
+
+    // Verify both bosses route to 384x384 9-col smooth HD boss_hd.png
+    const bossCfg = getBossSheetConfig();
+    expect(bossCfg).toEqual({
+      path: 'assets/sprites/boss_hd.png',
+      frameSize: BOSS_HD_FRAME_SIZE,
+      cols: BOSS_HD_COLS,
+      rows: BOSS_HD_ROWS,
+      isHd: true
+    });
+    expect(ALL_BOSS_IDS).toHaveLength(2);
+    for (const bid of ALL_BOSS_IDS) {
+      expect(getBossRenderScale(bid)).toBeGreaterThan(getMonsterRenderScale('moss_treant'));
+      expect(getBossShadowOffsetY(bid)).toBeGreaterThan(20);
+      expect(getBossHpBarOffsetY(bid)).toBeGreaterThan(25);
+    }
   });
 });

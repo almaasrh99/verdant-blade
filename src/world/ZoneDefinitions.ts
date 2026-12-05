@@ -51,7 +51,11 @@ export const T = {
   FOREST_DUNG_MOSS: 44,
   FOREST_DUNG_WALL: 45,
   FOREST_PORTAL: 46,
-  PEAK_STAIRS: 47
+  PEAK_STAIRS: 47,
+  PIER_PLANK: 48,
+  STONE_CURB: 49,
+  WOVEN_RUG: 50,
+  PURPLE_PORTAL: 51
 } as const;
 
 export interface PortalDef {
@@ -159,178 +163,243 @@ function paintBorder(grid: number[][], wallTile: number): void {
 }
 
 function buildFarmZone(): ZoneDef {
-  const cols = 56;
-  const rows = 36;
+  const cols = 76;
+  const rows = 48;
   const grid = makeGrid(cols, rows, T.GRASS_A);
 
   for (let y = 1; y < rows - 1; y++) {
     for (let x = 1; x < cols - 1; x++) {
-      const h = (x * 37 + y * 17) % 11;
+      const h = (x * 37 + y * 17) % 13;
       if (h === 0) grid[y][x] = T.GRASS_FLOWER;
       else if (h <= 3) grid[y][x] = T.GRASS_B;
     }
   }
   paintBorder(grid, T.HEDGE);
 
-  // River across the southern valley + scenic crescent Danau Selatan with Grand T-Pier
+  // Southern Valley River (2 tiles wide: y = 42..43) with Twin 3-tile Bridges (Ranch West & Grand Central)
   for (let x = 1; x < cols - 1; x++) {
-    grid[rows - 4][x] = x === 11 || x === 12 || x === 28 || x === 29 ? T.BRIDGE : T.WATER;
+    const isWestBridge = x >= 13 && x <= 15;
+    const isMainBridge = x >= 37 && x <= 39;
+    grid[42][x] = isWestBridge || isMainBridge ? T.BRIDGE : T.WATER;
+    grid[43][x] = isWestBridge || isMainBridge ? T.BRIDGE : T.WATER;
   }
+
+  // Scenic Crescent Danau Selatan (Southeast Lake: y = 34..43, x = 56..72)
   const lakeBands: Array<[number, number, number]> = [
-    [26, 43, 47],
-    [27, 41, 48],
-    [28, 41, 49],
-    [29, 41, 49],
-    [30, 41, 48],
-    [31, 42, 47]
+    [34, 58, 69],
+    [35, 57, 71],
+    [36, 56, 72],
+    [37, 56, 72],
+    [38, 56, 72],
+    [39, 56, 72],
+    [40, 56, 71],
+    [41, 57, 70],
+    [42, 57, 69],
+    [43, 58, 68]
   ];
   for (const [ly, lx0, lx1] of lakeBands) {
     for (let x = lx0; x <= lx1; x++) {
       grid[ly][x] = T.WATER;
     }
   }
-  // Panoramic T-Shaped Timber Pier & Extended Fishing Deck
-  grid[28][40] = T.DIRT_PATH;
-  grid[29][40] = T.DIRT_PATH;
-  for (let x = 41; x <= 45; x++) {
-    grid[28][x] = T.BRIDGE;
-    grid[29][x] = T.BRIDGE;
-  }
-  grid[27][44] = T.BRIDGE;
-  grid[30][44] = T.BRIDGE;
 
-  // Main East-West Avenue connecting Farmhouse -> Expanded Town Square -> Ancient Forest Gate
-  for (let x = 5; x <= 52; x++) {
+  // Panoramic Grand T-Pier built with weathered PIER_PLANK timber over Danau Selatan
+  for (let y = 37; y <= 39; y++) {
+    grid[y][55] = T.DIRT_PATH;
+    for (let x = 56; x <= 63; x++) {
+      grid[y][x] = T.PIER_PLANK;
+    }
+  }
+  for (let x = 61; x <= 62; x++) {
+    grid[35][x] = T.PIER_PLANK;
+    grid[36][x] = T.PIER_PLANK;
+    grid[40][x] = T.PIER_PLANK;
+    grid[41][x] = T.PIER_PLANK;
+  }
+
+  // =========================================================================
+  // URBAN ROAD HIERARCHY & 6-DISTRICT ZONING (76x48)
+  // =========================================================================
+
+  // 1. Grand East-West Avenue (3 tiles wide: y = 9..11) from Homestead -> Plaza -> Dungeon Arch
+  for (let x = 5; x <= 71; x++) {
     grid[9][x] = T.DIRT_PATH;
     grid[10][x] = T.DIRT_PATH;
+    grid[11][x] = T.DIRT_PATH;
   }
-  grid[7][6] = T.DIRT_PATH;
-  grid[7][7] = T.DIRT_PATH;
-  grid[8][6] = T.DIRT_PATH;
-  grid[8][7] = T.DIRT_PATH;
+  // Farmhouse front yard & porch path
+  for (let y = 7; y <= 8; y++) {
+    for (let x = 6; x <= 10; x++) {
+      grid[y][x] = T.DIRT_PATH;
+    }
+  }
+  grid[7][7] = T.DOORMAT_COZY;
+  grid[7][8] = T.DOORMAT_COZY;
 
-  // North-South Boulevard from Bram's Shop -> Plaza Fountain -> South Park -> South Bridge
-  for (let y = 6; y <= rows - 2; y++) {
-    grid[y][28] = T.DIRT_PATH;
-    grid[y][29] = T.DIRT_PATH;
+  // 2. Grand North-South Boulevard (3 tiles wide: x = 37..39) Bram -> Fountain -> South Park -> South Bank
+  for (let y = 7; y <= rows - 2; y++) {
+    if (y !== 42 && y !== 43) {
+      grid[y][37] = T.DIRT_PATH;
+      grid[y][38] = T.DIRT_PATH;
+      grid[y][39] = T.DIRT_PATH;
+    }
   }
-  // West connector down east side of Farm toward Verdant Ranch & West Bridge
-  for (let y = 10; y <= 24; y++) {
-    grid[y][17] = T.DIRT_PATH;
+
+  // 3. West Farm-to-Ranch Connector (x = 18..19) & South Town Connector (y = 24..25)
+  for (let y = 11; y <= 26; y++) {
+    grid[y][18] = T.DIRT_PATH;
+    grid[y][19] = T.DIRT_PATH;
   }
-  for (let x = 10; x <= 29; x++) {
-    grid[20][x] = T.DIRT_PATH;
-    grid[21][x] = T.DIRT_PATH;
-  }
-  for (let y = 21; y <= rows - 2; y++) {
-    grid[y][11] = T.DIRT_PATH;
-    grid[y][12] = T.DIRT_PATH;
-  }
-  // Lakeside scenic promenade & Boathouse foundation on north bank
-  for (let x = 30; x <= 46; x++) {
+  for (let x = 13; x <= 57; x++) {
+    grid[24][x] = T.DIRT_PATH;
     grid[25][x] = T.DIRT_PATH;
   }
-  for (let y = 25; y <= 29; y++) {
-    grid[y][40] = T.DIRT_PATH;
-  }
-  grid[26][41] = T.DIRT_PATH;
-  grid[26][42] = T.GRASS_A;
-  // Angler's Boathouse solid wall footprint (x=42..45, y=22..23) overlooking promenade y=25
-  for (let y = 22; y <= 23; y++) {
-    for (let x = 42; x <= 45; x++) {
-      grid[y][x] = T.STONE_WALL;
+  // Ranch Main Gate Road down to West Bridge & South Bank (x = 13..15)
+  for (let y = 25; y <= rows - 2; y++) {
+    if (y !== 42 && y !== 43) {
+      grid[y][13] = T.DIRT_PATH;
+      grid[y][14] = T.DIRT_PATH;
+      grid[y][15] = T.DIRT_PATH;
     }
   }
 
-  // Farmhouse footprint (top-left)
-  for (let y = 3; y <= 6; y++) {
-    for (let x = 4; x <= 9; x++) {
-      grid[y][x] = T.STONE_WALL;
-    }
+  // 4. Lakeside Promenade & Boathouse Approach (East-South: x = 54..66, y = 31..39)
+  for (let y = 25; y <= 39; y++) {
+    grid[y][54] = T.DIRT_PATH;
+    grid[y][55] = T.DIRT_PATH;
+  }
+  for (let x = 54; x <= 65; x++) {
+    grid[31][x] = T.DIRT_PATH;
+    grid[32][x] = T.DIRT_PATH;
   }
 
-  // Expanded Verdant Town Square / Alun-Alun Kota (tx 18..41, ty 4..17)
-  for (let y = 4; y <= 17; y++) {
-    for (let x = 18; x <= 41; x++) {
+  // 5. Wild Forest East Trail (y = 24..25, x = 58..71) using FOREST_PATH
+  for (let x = 58; x <= 71; x++) {
+    grid[24][x] = T.FOREST_PATH;
+    grid[25][x] = T.FOREST_PATH;
+  }
+
+  // =========================================================================
+  // DISTRICT 2: GRAND VERDANT TOWN SQUARE & NORTH MARKET (x = 21..57, y = 4..23)
+  // =========================================================================
+  for (let y = 4; y <= 23; y++) {
+    for (let x = 21; x <= 57; x++) {
       grid[y][x] = T.PLAZA_TILE;
     }
   }
-  // 1) Mira Seed Shop Stall footprint (Northwest Plaza)
-  for (let y = 4; y <= 5; y++) {
-    for (let x = 20; x <= 22; x++) {
-      grid[y][x] = T.STONE_WALL;
+  // Architectural Stone Curbs framing the Plaza perimeter (open at avenue & boulevard intersections)
+  for (let x = 21; x <= 57; x++) {
+    if (x < 37 || x > 39) {
+      grid[3][x] = T.STONE_CURB;
+      if (x < 48 || x > 51) grid[23][x] = T.STONE_CURB;
     }
   }
-  // 2) Bram Material Shop footprint (North-Center Plaza)
-  for (let y = 3; y <= 5; y++) {
-    for (let x = 26; x <= 29; x++) {
-      grid[y][x] = T.STONE_WALL;
+  for (let y = 4; y <= 22; y++) {
+    if (y < 9 || y > 11) {
+      grid[y][21] = T.STONE_CURB;
+      grid[y][57] = T.STONE_CURB;
     }
   }
-  // 3) Garrick Equipment Armory footprint (Northeast Plaza)
-  for (let y = 3; y <= 5; y++) {
-    for (let x = 34; x <= 38; x++) {
-      grid[y][x] = T.STONE_WALL;
-    }
+  // Keep Inn front terrace cobblestone open smoothly into South Connector
+  for (let x = 47; x <= 52; x++) {
+    grid[21][x] = T.PLAZA_TILE;
+    grid[22][x] = T.PLAZA_TILE;
+    grid[23][x] = T.PLAZA_TILE;
   }
-  // 4) Sera Verdant Inn & Tavern footprint (Southeast Plaza)
-  for (let y = 12; y <= 14; y++) {
-    for (let x = 33; x <= 38; x++) {
-      grid[y][x] = T.STONE_WALL;
-    }
-  }
-  // Center Plaza Stone Fountain basin
-  grid[11][28] = T.STONE_WALL;
-  grid[11][29] = T.STONE_WALL;
+  grid[21][49] = T.DOORMAT_COZY;
+  grid[21][50] = T.DOORMAT_COZY;
 
-  // Farm plot 10x6 at (6, 12) (preserved coordinates for save compatibility)
-  const farmOrigin = { tx: 6, ty: 12 };
+  // =========================================================================
+  // SOLID BUILDING FOOTPRINTS (SPACIOUS CLEARANCES FOR 2.5D HD ART)
+  // =========================================================================
+  // 1) Farmhouse (Northwest Homestead: x = 5..10, y = 3..6)
+  for (let y = 3; y <= 6; y++) {
+    for (let x = 5; x <= 10; x++) grid[y][x] = T.STONE_WALL;
+  }
+  // 2) Mira Seed Stall (Northwest Plaza: x = 23..28, y = 4..6)
+  for (let y = 4; y <= 6; y++) {
+    for (let x = 23; x <= 28; x++) grid[y][x] = T.STONE_WALL;
+  }
+  // 3) Bram Material Shop (North-Center Plaza: x = 35..40, y = 3..6)
+  for (let y = 3; y <= 6; y++) {
+    for (let x = 35; x <= 40; x++) grid[y][x] = T.STONE_WALL;
+  }
+  // 4) Garrick Equipment Armory (Northeast Plaza: x = 48..53, y = 3..6)
+  for (let y = 3; y <= 6; y++) {
+    for (let x = 48; x <= 53; x++) grid[y][x] = T.STONE_WALL;
+  }
+  // 5) Sera Verdant Inn & Tavern (Independent SE Plaza Block: x = 46..53, y = 17..20)
+  for (let y = 17; y <= 20; y++) {
+    for (let x = 46; x <= 53; x++) grid[y][x] = T.STONE_WALL;
+  }
+  // 6) Center Plaza Stone Fountain basin (x = 37..39, y = 15)
+  grid[15][37] = T.STONE_WALL;
+  grid[15][38] = T.STONE_WALL;
+  grid[15][39] = T.STONE_WALL;
+  // 7) Verdant Ranch Barn (Southwest: x = 4..9, y = 27..30)
+  for (let y = 27; y <= 30; y++) {
+    for (let x = 4; x <= 9; x++) grid[y][x] = T.STONE_WALL;
+  }
+  // 8) Finn Fisherman Boathouse (Southeast Harbor: x = 58..63, y = 28..30)
+  for (let y = 28; y <= 30; y++) {
+    for (let x = 58; x <= 63; x++) grid[y][x] = T.STONE_WALL;
+  }
+
+  // =========================================================================
+  // DISTRICT 1: FARM PLOT (10x6 at tx=6, ty=14) WITH SYMMETRICAL WOODEN FENCE
+  // =========================================================================
+  const farmOrigin = { tx: 6, ty: 14 };
   for (let y = farmOrigin.ty; y < farmOrigin.ty + 6; y++) {
     for (let x = farmOrigin.tx; x < farmOrigin.tx + 10; x++) {
       grid[y][x] = T.SOIL_UNTILLED;
     }
   }
+  // North farm fence at y = 13 with centered 2-tile entry gate (x = 10..11)
   for (let x = 5; x <= 16; x++) {
-    if (x !== 10 && x !== 11) grid[11][x] = T.FENCE;
+    if (x !== 10 && x !== 11) grid[13][x] = T.FENCE;
   }
   for (let x = farmOrigin.tx; x < farmOrigin.tx + 10; x++) {
     grid[farmOrigin.ty + 6][x] = T.FARM_EDGE;
   }
-  for (let y = 12; y <= 16; y++) {
-    grid[y][1] = T.FENCE;
+  for (let y = 14; y <= 19; y++) {
+    grid[y][4] = T.FENCE;
+    grid[y][16] = T.FENCE;
   }
 
-  // Verdant Ranch Barn & Fenced Pasture (Southwest: tx 3..15, ty 22..30)
-  for (let y = 22; y <= 24; y++) {
-    for (let x = 3; x <= 8; x++) {
-      grid[y][x] = T.STONE_WALL;
+  // =========================================================================
+  // DISTRICT 4: VERDANT RANCH PASTURE (x = 3..20, y = 30..39)
+  // =========================================================================
+  for (let x = 10; x <= 20; x++) {
+    if (x < 13 || x > 15) grid[30][x] = T.FENCE;
+  }
+  for (let y = 31; y <= 39; y++) {
+    grid[y][2] = T.FENCE;
+    grid[y][20] = T.FENCE;
+  }
+  for (let x = 3; x <= 19; x++) {
+    if (x < 13 || x > 15) grid[39][x] = T.FENCE;
+  }
+
+  // =========================================================================
+  // DISTRICT 6: EAST ADVENTURE GATES (Dungeon Arch & Wild Forest Portal)
+  // =========================================================================
+  grid[10][71] = T.PORTAL;
+  grid[11][71] = T.PORTAL;
+  grid[24][71] = T.FOREST_PORTAL;
+  grid[25][71] = T.FOREST_PORTAL;
+
+  // Organic East Forest Meadow clearing (cohesive clustered forest grass & natural leaf patches — zero checkerboard!)
+  for (let y = 17; y <= 27; y++) {
+    for (let x = 60; x <= 73; x++) {
+      const dx = (x - 67) / 7.5;
+      const dy = (y - 22) / 5.5;
+      if (dx * dx + dy * dy > 1.05) continue;
+      if (grid[y][x] === T.GRASS_A || grid[y][x] === T.GRASS_B || grid[y][x] === T.GRASS_FLOWER) {
+        const isLeafPatch = (x >= 68 && y <= 21) || (x <= 63 && y >= 21 && y <= 23);
+        grid[y][x] = isLeafPatch ? T.FOREST_LEAVES : T.FOREST_GRASS;
+      }
     }
   }
-  for (let x = 9; x <= 15; x++) {
-    if (x < 10 || x > 12) grid[24][x] = T.FENCE;
-  }
-  for (let y = 25; y <= 30; y++) {
-    grid[y][2] = T.FENCE;
-    grid[y][15] = T.FENCE;
-  }
-  for (let x = 3; x <= 14; x++) {
-    if (x < 10 || x > 12) grid[30][x] = T.FENCE;
-  }
-
-  // Dungeon portal pad at east end of the Ancient Forest
-  grid[9][52] = T.PORTAL;
-  grid[10][52] = T.PORTAL;
-
-  // Scenic trail south-east leading to Hutan Rimba Verdant & Pegunungan Puncak Kristal
-  for (let y = 10; y <= 21; y++) {
-    grid[y][40] = T.DIRT_PATH;
-  }
-  for (let x = 40; x <= 53; x++) {
-    grid[21][x] = T.DIRT_PATH;
-    grid[22][x] = T.DIRT_PATH;
-  }
-  grid[21][52] = T.FOREST_PORTAL;
-  grid[22][52] = T.FOREST_PORTAL;
 
   return {
     id: 'farm',
@@ -342,84 +411,100 @@ function buildFarmZone(): ZoneDef {
     tiles: grid,
     solidTiles: new Set([T.HEDGE, T.STONE_WALL, T.WATER, T.FENCE]),
     portals: [
-      { id: 'to_house', tx: 6, ty: 7, targetZone: 'house', spawnTx: 10, spawnTy: 11, label: 'Rumah & Bengkel' },
-      { id: 'to_house_2', tx: 7, ty: 7, targetZone: 'house', spawnTx: 10, spawnTy: 11, label: 'Rumah & Bengkel' },
-      { id: 'to_inn_1', tx: 35, ty: 15, targetZone: 'inn', spawnTx: 11, spawnTy: 13, label: 'Masuk Verdant Inn' },
-      { id: 'to_inn_2', tx: 36, ty: 15, targetZone: 'inn', spawnTx: 12, spawnTy: 13, label: 'Masuk Verdant Inn' },
-      { id: 'to_dungeon_1', tx: 52, ty: 9, targetZone: 'dungeon_1', spawnTx: 3, spawnTy: 9, label: 'Masuk Reruntuhan Verdant' },
-      { id: 'to_dungeon_1b', tx: 52, ty: 10, targetZone: 'dungeon_1', spawnTx: 3, spawnTy: 9, label: 'Masuk Reruntuhan Verdant' },
-      { id: 'to_wild_forest_1', tx: 52, ty: 21, targetZone: 'wild_forest', spawnTx: 4, spawnTy: 15, label: 'Menuju Hutan Rimba' },
-      { id: 'to_wild_forest_2', tx: 52, ty: 22, targetZone: 'wild_forest', spawnTx: 4, spawnTy: 15, label: 'Menuju Hutan Rimba' }
+      { id: 'to_house', tx: 7, ty: 7, targetZone: 'house', spawnTx: 10, spawnTy: 11, label: 'Rumah & Bengkel' },
+      { id: 'to_house_2', tx: 8, ty: 7, targetZone: 'house', spawnTx: 10, spawnTy: 11, label: 'Rumah & Bengkel' },
+      { id: 'to_inn_1', tx: 49, ty: 21, targetZone: 'inn', spawnTx: 11, spawnTy: 13, label: 'Masuk Verdant Inn' },
+      { id: 'to_inn_2', tx: 50, ty: 21, targetZone: 'inn', spawnTx: 12, spawnTy: 13, label: 'Masuk Verdant Inn' },
+      { id: 'to_dungeon_1', tx: 71, ty: 10, targetZone: 'dungeon_1', spawnTx: 3, spawnTy: 9, label: 'Masuk Reruntuhan Verdant' },
+      { id: 'to_dungeon_1b', tx: 71, ty: 11, targetZone: 'dungeon_1', spawnTx: 3, spawnTy: 9, label: 'Masuk Reruntuhan Verdant' },
+      { id: 'to_wild_forest_1', tx: 71, ty: 24, targetZone: 'wild_forest', spawnTx: 4, spawnTy: 15, label: 'Menuju Hutan Rimba' },
+      { id: 'to_wild_forest_2', tx: 71, ty: 25, targetZone: 'wild_forest', spawnTx: 4, spawnTy: 15, label: 'Menuju Hutan Rimba' }
     ],
     interactables: [
-      { id: 'farm_shipping_bin', kind: 'shipping_bin', tx: 11, ty: 7, label: 'Shipping Bin [F]' },
-      { id: 'town_notice_board', kind: 'notice_board', tx: 19, ty: 8, label: 'Papan Cerita & Misi Desa [F]' },
-      { id: 'mira_shop', kind: 'shop', tx: 21, ty: 6, label: 'Toko Benih Mira [F]', npcId: 'mira', shopId: 'seed_shop' },
-      { id: 'bram_shop', kind: 'shop', tx: 28, ty: 6, label: 'Toko Bahan Bram [F]', npcId: 'bram', shopId: 'material_shop' },
-      { id: 'garrick_shop', kind: 'shop', tx: 36, ty: 6, label: 'Toko Peralatan Garrick [F]', npcId: 'garrick', shopId: 'gear_shop' },
-      { id: 'hana_ranch', kind: 'shop', tx: 11, ty: 24, label: 'Verdant Ranch — Hana [F]', npcId: 'hana', shopId: 'ranch_shop' },
-      { id: 'finn_dock_shop', kind: 'shop', tx: 43, ty: 24, label: 'Pos Nelayan Finn [F]', npcId: 'finn', shopId: 'dock_shop' }
+      { id: 'farm_shipping_bin', kind: 'shipping_bin', tx: 13, ty: 7, label: 'Shipping Bin [F]' },
+      { id: 'town_notice_board', kind: 'notice_board', tx: 22, ty: 13, label: 'Papan Cerita & Misi Desa [F]' },
+      { id: 'mira_shop', kind: 'shop', tx: 26, ty: 7, label: 'Toko Benih Mira [F]', npcId: 'mira', shopId: 'seed_shop' },
+      { id: 'bram_shop', kind: 'shop', tx: 38, ty: 7, label: 'Toko Bahan Bram [F]', npcId: 'bram', shopId: 'material_shop' },
+      { id: 'garrick_shop', kind: 'shop', tx: 51, ty: 7, label: 'Toko Peralatan Garrick [F]', npcId: 'garrick', shopId: 'gear_shop' },
+      { id: 'hana_ranch', kind: 'shop', tx: 12, ty: 31, label: 'Verdant Ranch — Hana [F]', npcId: 'hana', shopId: 'ranch_shop' },
+      { id: 'finn_dock_shop', kind: 'shop', tx: 61, ty: 31, label: 'Pos Nelayan Finn [F]', npcId: 'finn', shopId: 'dock_shop' }
     ],
     townProps: [
-      { id: 'town_fountain', kind: 'fountain', tx: 28, ty: 11, solid: true },
-      { id: 'town_notice', kind: 'notice_board', tx: 19, ty: 8, solid: true },
-      { id: 'town_well', kind: 'well', tx: 2, ty: 9, solid: true },
-      { id: 'town_herb_stand', kind: 'herb_stand', tx: 21, ty: 14, solid: true },
-      { id: 'town_anvil', kind: 'anvil_rack', tx: 39, ty: 6, solid: true },
-      { id: 'crates_mira', kind: 'market_crates', tx: 23, ty: 5, solid: true },
-      { id: 'crates_bram', kind: 'market_crates', tx: 25, ty: 6, solid: true },
-      { id: 'crates_inn', kind: 'market_crates', tx: 32, ty: 14, solid: true },
-      { id: 'crates_dock', kind: 'market_crates', tx: 41, ty: 24, solid: true },
-      { id: 'hay_ranch_1', kind: 'hay_bale', tx: 9, ty: 25, solid: true },
-      { id: 'hay_ranch_2', kind: 'hay_bale', tx: 4, ty: 28, solid: true },
-      { id: 'campfire_south', kind: 'campfire', tx: 25, ty: 25, solid: true },
-      { id: 'bench_1', kind: 'bench', tx: 25, ty: 11, solid: true },
-      { id: 'bench_2', kind: 'bench', tx: 31, ty: 11, solid: true },
-      { id: 'bench_3', kind: 'bench', tx: 22, ty: 16, solid: true },
-      { id: 'bench_4', kind: 'bench', tx: 33, ty: 16, solid: true },
-      { id: 'bench_5', kind: 'bench', tx: 24, ty: 24, solid: true },
-      { id: 'bench_6', kind: 'bench', tx: 26, ty: 26, solid: true },
-      { id: 'bench_7', kind: 'bench', tx: 39, ty: 26, solid: true },
-      { id: 'bench_8', kind: 'bench', tx: 14, ty: 33, solid: true },
-      { id: 'planter_1', kind: 'planter', tx: 19, ty: 5, solid: false },
-      { id: 'planter_2', kind: 'planter', tx: 24, ty: 5, solid: false },
-      { id: 'planter_3', kind: 'planter', tx: 31, ty: 5, solid: false },
-      { id: 'planter_4', kind: 'planter', tx: 26, ty: 12, solid: false },
-      { id: 'planter_5', kind: 'planter', tx: 31, ty: 12, solid: false },
-      { id: 'planter_6', kind: 'planter', tx: 20, ty: 14, solid: false },
-      { id: 'planter_7', kind: 'planter', tx: 23, ty: 14, solid: false },
-      { id: 'planter_8', kind: 'planter', tx: 39, ty: 14, solid: false },
-      { id: 'lantern_1', kind: 'lantern', tx: 13, ty: 8, solid: false },
-      { id: 'lantern_2', kind: 'lantern', tx: 18, ty: 8, solid: false },
-      { id: 'lantern_3', kind: 'lantern', tx: 24, ty: 8, solid: false },
-      { id: 'lantern_4', kind: 'lantern', tx: 32, ty: 8, solid: false },
-      { id: 'lantern_5', kind: 'lantern', tx: 40, ty: 8, solid: false },
-      { id: 'lantern_6', kind: 'lantern', tx: 23, ty: 16, solid: false },
-      { id: 'lantern_7', kind: 'lantern', tx: 38, ty: 16, solid: false },
-      { id: 'lantern_8', kind: 'lantern', tx: 45, ty: 8, solid: false },
-      { id: 'lantern_9', kind: 'lantern', tx: 50, ty: 8, solid: false },
-      { id: 'lantern_10', kind: 'lantern', tx: 13, ty: 21, solid: false },
-      { id: 'lantern_11', kind: 'lantern', tx: 27, ty: 23, solid: false },
-      { id: 'lantern_12', kind: 'lantern', tx: 46, ty: 24, solid: false },
-      { id: 'lantern_13', kind: 'lantern', tx: 27, ty: 31, solid: false }
+      // Central Plaza Roundabout
+      { id: 'town_fountain', kind: 'fountain', tx: 38, ty: 15, solid: true },
+      { id: 'town_notice', kind: 'notice_board', tx: 22, ty: 13, solid: true },
+      { id: 'town_well', kind: 'well', tx: 16, ty: 7, solid: true },
+      { id: 'town_herb_stand', kind: 'herb_stand', tx: 25, ty: 19, solid: true },
+      { id: 'town_anvil', kind: 'anvil_rack', tx: 55, ty: 7, solid: true },
+
+      // Market Courtyard Crates (cleanly spaced in 5-tile alleys between shops!)
+      { id: 'crates_mira', kind: 'market_crates', tx: 31, ty: 6, solid: true },
+      { id: 'crates_bram', kind: 'market_crates', tx: 44, ty: 6, solid: true },
+      { id: 'crates_inn', kind: 'market_crates', tx: 44, ty: 20, solid: true },
+      { id: 'crates_dock', kind: 'market_crates', tx: 56, ty: 30, solid: true },
+
+      // Verdant Ranch Hay & Troughs
+      { id: 'hay_ranch_1', kind: 'hay_bale', tx: 10, ty: 32, solid: true },
+      { id: 'hay_ranch_2', kind: 'hay_bale', tx: 5, ty: 36, solid: true },
+
+      // South Park Campfire Circle
+      { id: 'campfire_south', kind: 'campfire', tx: 31, ty: 32, solid: true },
+
+      // Symmetrical Benches (Fountain, Herb Corner, Inn Terrace, South Park, Lakeside, South Bank)
+      { id: 'bench_1', kind: 'bench', tx: 33, ty: 15, solid: true },
+      { id: 'bench_2', kind: 'bench', tx: 43, ty: 15, solid: true },
+      { id: 'bench_3', kind: 'bench', tx: 25, ty: 22, solid: true },
+      { id: 'bench_4', kind: 'bench', tx: 46, ty: 22, solid: true },
+      { id: 'bench_5', kind: 'bench', tx: 28, ty: 32, solid: true },
+      { id: 'bench_6', kind: 'bench', tx: 34, ty: 32, solid: true },
+      { id: 'bench_7', kind: 'bench', tx: 52, ty: 36, solid: true },
+      { id: 'bench_8', kind: 'bench', tx: 22, ty: 45, solid: true },
+
+      // Decorative Stone Flower Planters (Courtyards & Plaza Corners)
+      { id: 'planter_1', kind: 'planter', tx: 22, ty: 6, solid: false },
+      { id: 'planter_2', kind: 'planter', tx: 33, ty: 6, solid: false },
+      { id: 'planter_3', kind: 'planter', tx: 46, ty: 6, solid: false },
+      { id: 'planter_4', kind: 'planter', tx: 34, ty: 13, solid: false },
+      { id: 'planter_5', kind: 'planter', tx: 42, ty: 13, solid: false },
+      { id: 'planter_6', kind: 'planter', tx: 34, ty: 18, solid: false },
+      { id: 'planter_7', kind: 'planter', tx: 42, ty: 18, solid: false },
+      { id: 'planter_8', kind: 'planter', tx: 55, ty: 21, solid: false },
+
+      // Street Lanterns lining Grand Avenue, Plaza, Boulevard, Inn, & Harbor
+      { id: 'lantern_1', kind: 'lantern', tx: 14, ty: 8, solid: false },
+      { id: 'lantern_2', kind: 'lantern', tx: 22, ty: 8, solid: false },
+      { id: 'lantern_3', kind: 'lantern', tx: 32, ty: 8, solid: false },
+      { id: 'lantern_4', kind: 'lantern', tx: 44, ty: 8, solid: false },
+      { id: 'lantern_5', kind: 'lantern', tx: 56, ty: 8, solid: false },
+      { id: 'lantern_6', kind: 'lantern', tx: 36, ty: 22, solid: false },
+      { id: 'lantern_7', kind: 'lantern', tx: 53, ty: 22, solid: false },
+      { id: 'lantern_8', kind: 'lantern', tx: 63, ty: 8, solid: false },
+      { id: 'lantern_9', kind: 'lantern', tx: 68, ty: 8, solid: false },
+      { id: 'lantern_10', kind: 'lantern', tx: 17, ty: 26, solid: false },
+      { id: 'lantern_11', kind: 'lantern', tx: 36, ty: 32, solid: false },
+      { id: 'lantern_12', kind: 'lantern', tx: 53, ty: 32, solid: false },
+      { id: 'lantern_13', kind: 'lantern', tx: 36, ty: 40, solid: false }
     ],
     resourceNodes: [
-      { id: 'farm_tree_1', kind: 'tree', tx: 3, ty: 19 },
-      { id: 'farm_tree_2', kind: 'tree', tx: 15, ty: 4 },
-      { id: 'farm_tree_3', kind: 'tree', tx: 19, ty: 26 },
-      { id: 'farm_tree_4', kind: 'tree', tx: 23, ty: 22 },
-      { id: 'farm_tree_5', kind: 'tree', tx: 33, ty: 21 },
-      { id: 'farm_tree_6', kind: 'tree', tx: 35, ty: 28 },
-      { id: 'farm_tree_7', kind: 'tree', tx: 43, ty: 5 },
-      { id: 'farm_tree_8', kind: 'tree', tx: 48, ty: 6 },
-      { id: 'farm_tree_9', kind: 'tree', tx: 44, ty: 18 },
-      { id: 'farm_tree_10', kind: 'tree', tx: 49, ty: 15 },
-      { id: 'farm_tree_11', kind: 'tree', tx: 6, ty: 33 },
-      { id: 'farm_ore_1', kind: 'iron_rock', tx: 15, ty: 19 },
-      { id: 'farm_ore_2', kind: 'iron_rock', tx: 37, ty: 22 },
-      { id: 'farm_ore_3', kind: 'iron_rock', tx: 46, ty: 14 },
-      { id: 'farm_ore_4', kind: 'iron_rock', tx: 50, ty: 13 },
-      { id: 'farm_ore_5', kind: 'iron_rock', tx: 20, ty: 34 }
+      // Carefully framed trees (zero overlap with buildings, roads, or canopies)
+      { id: 'farm_tree_1', kind: 'tree', tx: 3, ty: 23 },
+      { id: 'farm_tree_2', kind: 'tree', tx: 18, ty: 4 },
+      { id: 'farm_tree_3', kind: 'tree', tx: 25, ty: 35 }, // Wide open meadow for collision/canopy traversal
+      { id: 'farm_tree_4', kind: 'tree', tx: 29, ty: 28 },
+      { id: 'farm_tree_5', kind: 'tree', tx: 45, ty: 29 },
+      { id: 'farm_tree_6', kind: 'tree', tx: 49, ty: 37 },
+      { id: 'farm_tree_7', kind: 'tree', tx: 60, ty: 5 },
+      { id: 'farm_tree_8', kind: 'tree', tx: 66, ty: 5 },
+      { id: 'farm_tree_9', kind: 'tree', tx: 61, ty: 19 },
+      { id: 'farm_tree_10', kind: 'tree', tx: 68, ty: 19 },
+      { id: 'farm_tree_11', kind: 'tree', tx: 8, ty: 45 },
+      { id: 'farm_tree_12', kind: 'tree', tx: 48, ty: 45 },
+      // Scenic Iron Ore outcrops along the east rocky edge & south bank
+      { id: 'farm_ore_1', kind: 'iron_rock', tx: 21, ty: 28 },
+      { id: 'farm_ore_2', kind: 'iron_rock', tx: 49, ty: 31 },
+      { id: 'farm_ore_3', kind: 'iron_rock', tx: 64, ty: 15 },
+      { id: 'farm_ore_4', kind: 'iron_rock', tx: 70, ty: 15 },
+      { id: 'farm_ore_5', kind: 'iron_rock', tx: 29, ty: 45 }
     ],
     monsterGates: []
   };
@@ -478,8 +563,8 @@ function buildHouseZone(): ZoneDef {
       T.WALL_PARTITION
     ]),
     portals: [
-      { id: 'exit_house_1', tx: 10, ty: 12, targetZone: 'farm', spawnTx: 7, spawnTy: 8, label: 'Keluar ke Kebun' },
-      { id: 'exit_house_2', tx: 11, ty: 12, targetZone: 'farm', spawnTx: 7, spawnTy: 8, label: 'Keluar ke Kebun' }
+      { id: 'exit_house_1', tx: 10, ty: 12, targetZone: 'farm', spawnTx: 8, spawnTy: 8, label: 'Keluar ke Kebun' },
+      { id: 'exit_house_2', tx: 11, ty: 12, targetZone: 'farm', spawnTx: 8, spawnTy: 8, label: 'Keluar ke Kebun' }
     ],
     interactables: [
       { id: 'house_forge', kind: 'forge', tx: 4, ty: 3, label: 'Tungku Tempa (Forge) [F]' },
@@ -572,8 +657,8 @@ function buildInnZone(): ZoneDef {
       T.WALL_PARTITION
     ]),
     portals: [
-      { id: 'exit_inn_1', tx: 11, ty: 14, targetZone: 'farm', spawnTx: 35, spawnTy: 16, label: 'Keluar ke Alun-Alun' },
-      { id: 'exit_inn_2', tx: 12, ty: 14, targetZone: 'farm', spawnTx: 36, spawnTy: 16, label: 'Keluar ke Alun-Alun' }
+      { id: 'exit_inn_1', tx: 11, ty: 14, targetZone: 'farm', spawnTx: 49, spawnTy: 22, label: 'Keluar ke Alun-Alun' },
+      { id: 'exit_inn_2', tx: 12, ty: 14, targetZone: 'farm', spawnTx: 50, spawnTy: 22, label: 'Keluar ke Alun-Alun' }
     ],
     interactables: [
       { id: 'inn_counter_shop', kind: 'shop', tx: 11.2, ty: 6.6, label: 'Meja Kedai & Resepsionis Inn [F]', npcId: 'sera', shopId: 'inn_shop' },
@@ -769,8 +854,8 @@ function buildWildForestZone(): ZoneDef {
     tiles: grid,
     solidTiles: new Set([T.HEDGE, T.STONE_WALL, T.WATER]),
     portals: [
-      { id: 'wf_to_farm_1', tx: 2, ty: 14, targetZone: 'farm', spawnTx: 50, spawnTy: 21, label: 'Kembali ke Kota' },
-      { id: 'wf_to_farm_2', tx: 2, ty: 15, targetZone: 'farm', spawnTx: 50, spawnTy: 22, label: 'Kembali ke Kota' },
+      { id: 'wf_to_farm_1', tx: 2, ty: 14, targetZone: 'farm', spawnTx: 69, spawnTy: 24, label: 'Kembali ke Kota' },
+      { id: 'wf_to_farm_2', tx: 2, ty: 15, targetZone: 'farm', spawnTx: 69, spawnTy: 25, label: 'Kembali ke Kota' },
       { id: 'wf_to_mtn_1', tx: 22, ty: 1, targetZone: 'highland_peaks', spawnTx: 20, spawnTy: 24, label: 'Menuju Pegunungan Kristal' },
       { id: 'wf_to_mtn_2', tx: 23, ty: 1, targetZone: 'highland_peaks', spawnTx: 21, spawnTy: 24, label: 'Menuju Pegunungan Kristal' },
       { id: 'wf_to_fdung_1', tx: 39, ty: 14, targetZone: 'forest_dungeon_1', spawnTx: 3, spawnTy: 9, label: 'Masuk Sarang Rimba Kuno' },
@@ -951,7 +1036,7 @@ export const ZONES: Record<ZoneId, ZoneDef> = {
     'dungeon_1',
     'Reruntuhan Verdant — Ruang 1',
     'farm',
-    { tx: 50, ty: 10 },
+    { tx: 69, ty: 10 },
     'dungeon_2',
     { tx: 3, ty: 9 },
     [{ id: 'gate_r1_1', tx: 14, ty: 9, hp: 90, monsterPool: ['emerald_slime'], maxAlive: 3 }],

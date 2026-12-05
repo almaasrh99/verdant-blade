@@ -94,9 +94,9 @@ export interface PreyZoneSpawn {
 
 export const PREY_ZONE_SPAWNS: Partial<Record<ZoneId, PreyZoneSpawn[]>> = {
   farm: [
-    { preyId: 'wild_rabbit', tx: 45, ty: 13 },
-    { preyId: 'wild_rabbit', tx: 49, ty: 17 },
-    { preyId: 'wild_rabbit', tx: 48, ty: 22 }
+    { preyId: 'wild_rabbit', tx: 62, ty: 14 },
+    { preyId: 'wild_rabbit', tx: 65, ty: 18 },
+    { preyId: 'wild_rabbit', tx: 68, ty: 22 }
   ],
   wild_forest: [
     { preyId: 'wild_rabbit', tx: 7, ty: 6 },

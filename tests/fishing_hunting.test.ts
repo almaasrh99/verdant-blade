@@ -79,11 +79,11 @@ describe('Fishing & Hunting Package (Finn Pier, Baitless Rivers, Wild Game & Bow
   });
 
   it('allows baitless fishing in every river & lake across farm, wild_forest & highland_peaks with biome species', () => {
-    // Farm South Valley River & Redesigned T-Head Danau Selatan Pier
-    expect(findTargetFishingTile(ZONES.farm, 20 * TILE_SIZE + 8, 31 * TILE_SIZE + 8, 'down')).not.toBeNull();
-    expect(findTargetFishingTile(ZONES.farm, 44 * TILE_SIZE + 8, 27 * TILE_SIZE + 8, 'up')).not.toBeNull();
-    expect(findTargetFishingTile(ZONES.farm, 45 * TILE_SIZE + 8, 28 * TILE_SIZE + 8, 'right')).not.toBeNull();
-    expect(findTargetFishingTile(ZONES.farm, 44 * TILE_SIZE + 8, 30 * TILE_SIZE + 8, 'down')).not.toBeNull();
+    // Farm South Valley River & Redesigned 76x48 T-Head Danau Selatan Pier
+    expect(findTargetFishingTile(ZONES.farm, 26 * TILE_SIZE + 8, 41 * TILE_SIZE + 8, 'down')).not.toBeNull();
+    expect(findTargetFishingTile(ZONES.farm, 61 * TILE_SIZE + 8, 35 * TILE_SIZE + 8, 'up')).not.toBeNull();
+    expect(findTargetFishingTile(ZONES.farm, 63 * TILE_SIZE + 8, 38 * TILE_SIZE + 8, 'right')).not.toBeNull();
+    expect(findTargetFishingTile(ZONES.farm, 61 * TILE_SIZE + 8, 41 * TILE_SIZE + 8, 'down')).not.toBeNull();
 
     // Animated swimming fish shadows populate every river & lake zone cleanly on water tiles
     for (const zId of ['farm', 'wild_forest', 'highland_peaks'] as const) {
