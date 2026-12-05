@@ -38,6 +38,7 @@ export class TitleScene extends Phaser.Scene {
     const h = this.cameras.main.height;
     const s = w / 960;
     soundManager.bind(this);
+    soundManager.playBgm('bgm_title', 0.42);
 
     this.menuEntries = [];
     this.petals = [];

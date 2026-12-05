@@ -134,6 +134,7 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet('fx', 'assets/sprites/fx.png', { frameWidth: 24, frameHeight: 24 });
 
     // Chiptune BGM & SFX
+    this.load.audio('bgm_title', 'assets/audio/bgm_title.wav');
     this.load.audio('bgm_farm', 'assets/audio/bgm_farm.wav');
     this.load.audio('bgm_inn', 'assets/audio/bgm_inn.wav');
     this.load.audio('bgm_wilds', 'assets/audio/bgm_wilds.wav');

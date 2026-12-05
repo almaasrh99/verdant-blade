@@ -17,7 +17,7 @@ export type SfxKey =
   | 'cast'
   | 'splash';
 
-export type BgmKey = 'bgm_farm' | 'bgm_inn' | 'bgm_wilds' | 'bgm_dungeon' | 'bgm_boss';
+export type BgmKey = 'bgm_title' | 'bgm_farm' | 'bgm_inn' | 'bgm_wilds' | 'bgm_dungeon' | 'bgm_boss';
 
 export function getBgmKeyForZone(zone: ZoneId): BgmKey {
   if (zone === 'inn') return 'bgm_inn';
@@ -46,8 +46,12 @@ class SoundManagerImpl {
   }
 
   public playBgmForZone(zone: ZoneId): void {
+    this.playBgm(getBgmKeyForZone(zone));
+  }
+
+  /** Plays a looping BGM track, swapping out the previous one (waits for browser audio unlock if needed). */
+  public playBgm(target: BgmKey, volume = 0.35): void {
     if (!this.scene?.sound) return;
-    const target = getBgmKeyForZone(zone);
 
     if (this.currentBgmKey === target && this.currentBgm?.isPlaying) return;
 
@@ -59,11 +63,19 @@ class SoundManagerImpl {
 
     this.currentBgmKey = target;
     if (this.scene.cache.audio.exists(target)) {
-      this.currentBgm = this.scene.sound.add(target, { loop: true, volume: 0.35 });
-      try {
-        this.currentBgm.play();
-      } catch {
-        // Browser may require user gesture first; unlocked automatically by Phaser on next input
+      const bgm = this.scene.sound.add(target, { loop: true, volume });
+      this.currentBgm = bgm;
+      const start = () => {
+        try {
+          if (this.currentBgm === bgm && !bgm.isPlaying) bgm.play();
+        } catch {
+          // Ignore locked audio context until user interacts
+        }
+      };
+      if (this.scene.sound.locked) {
+        this.scene.sound.once(Phaser.Sound.Events.UNLOCKED, start);
+      } else {
+        start();
       }
     }
   }
